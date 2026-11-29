@@ -1,0 +1,128 @@
+Final state of the environment before teardown
+Captured: 2026-11-27 23:32 local time. No secrets in this file: names, counts and health checks only.
+
+== Public address (HTTP, locked to one IP)
+GET http://ws2-shelter-gi5l.malaysiawest.cloudapp.azure.com/ -> HTTP 200, 133768 bytes, 0.324500s
+GET /media/animal_images/cat1.jpg -> HTTP/1.1 200 OK GET /media/animal_images/cat1.jpg -> Content-Type: image/jpeg GET /media/animal_images/cat1.jpg -> X-Content-Type-Options: nosniff
+
+== Terraform outputs: envs/dev
+acr_login_server = "acrws2devmywgi5l.azurecr.io"
+aks_name = "aks-ws2-dev-myw"
+aks_resource_group = "rg-ws2-dev-myw-platform"
+connections = {
+  "animals" = {
+    "database" = "animals"
+    "engine" = "MySQL"
+    "host" = "mysql-ws2-dev-myw-gi5l.mysql.database.azure.com"
+    "user" = "ws2admin"
+  }
+  "booking" = {
+    "database" = "booking"
+    "engine" = "MariaDB"
+    "host" = "10.20.5.4"
+    "user" = "booking_app"
+  }
+  "reporting" = {
+    "database" = "reporting"
+    "engine" = "MySQL"
+    "host" = "mysql-ws2-dev-myw-gi5l.mysql.database.azure.com"
+    "user" = "ws2admin"
+  }
+  "shelter" = {
+    "database" = "shelter"
+    "engine" = "MySQL"
+    "host" = "mysql-ws2-dev-myw-gi5l.mysql.database.azure.com"
+    "user" = "ws2admin"
+  }
+  "users" = {
+    "database" = "users"
+    "engine" = "PostgreSQL"
+    "host" = "psql-ws2-dev-myw-gi5l.postgres.database.azure.com"
+    "user" = "ws2admin"
+  }
+}
+images_storage = {
+  "account_name" = "stws2imgmywgi5l"
+  "container_name" = "shelter-images"
+}
+key_vault_name = "kv-ws2-dev-myw-gi5l"
+next_steps = <<EOT
+az aks get-credentials -g rg-ws2-dev-myw-platform -n aks-ws2-dev-myw
+az keyvault secret show --vault-name kv-ws2-dev-myw-gi5l -n postgres-admin-password --query value -o tsv
+
+EOT
+workload_identity = {
+  "client_id" = "<guid-redacted>"
+  "key_vault_name" = "kv-ws2-dev-myw-gi5l"
+  "namespace" = "shelter"
+  "service_account" = "shelter-app"
+  "tenant_id" = "<guid-redacted>"
+}
+
+== Terraform outputs: envs/platform
+allowed_ips = tolist([
+  "<admin-ip-redacted>",
+])
+argocd_ui = "kubectl port-forward svc/argocd-server -n argocd 8080:80   then http://localhost:8080"
+public_ip = "85.211.158.162"
+public_url = "http://ws2-shelter-gi5l.malaysiawest.cloudapp.azure.com"
+
+== Azure resources in the project's resource groups
+-- rg-ws2-dev-myw-network
+   Microsoft.Network/natGateways  ng-ws2-dev-myw
+   Microsoft.Network/networkSecurityGroups  nsg-ws2-dev-myw-vm
+   Microsoft.Network/privateDnsZones  ws2.private.mysql.database.azure.com
+   Microsoft.Network/privateDnsZones  ws2.private.postgres.database.azure.com
+   Microsoft.Network/privateDnsZones/virtualNetworkLinks  ws2.private.mysql.database.azure.com/link-mysql
+   Microsoft.Network/privateDnsZones/virtualNetworkLinks  ws2.private.postgres.database.azure.com/link-postgres
+   Microsoft.Network/publicIPAddresses  pip-ws2-dev-myw-nat
+   Microsoft.Network/virtualNetworks  vnet-ws2-dev-myw
+-- rg-ws2-dev-myw-data
+   Microsoft.Compute/disks  vm-ws2-dev-myw-mariadb_disk1_0bd230f7c6394b8d8990dfd0d897db33
+   Microsoft.Compute/virtualMachines  vm-ws2-dev-myw-mariadb
+   Microsoft.Compute/virtualMachines/runCommands  vm-ws2-dev-myw-mariadb/create-booking-db
+   Microsoft.DBforMySQL/flexibleServers  mysql-ws2-dev-myw-gi5l
+   Microsoft.DBforPostgreSQL/flexibleServers  psql-ws2-dev-myw-gi5l
+   Microsoft.Network/networkInterfaces  nic-ws2-dev-myw-mariadb
+-- rg-ws2-dev-myw-platform
+   Microsoft.ContainerRegistry/registries  acrws2devmywgi5l
+   Microsoft.ContainerService/managedClusters  aks-ws2-dev-myw
+   Microsoft.KeyVault/vaults  kv-ws2-dev-myw-gi5l
+   Microsoft.ManagedIdentity/userAssignedIdentities  id-ws2-dev-myw-app
+   Microsoft.Storage/storageAccounts  stws2imgmywgi5l
+-- rg-ws2-dev-myw-tfstate
+   Microsoft.Storage/storageAccounts  stws2tfmywblwo
+
+== Cluster
+NAME                             STATUS   ROLES    AGE     VERSION
+aks-system-11564690-vmss000000   Ready    <none>   6h58m   v1.36.5
+
+NAME      SYNC STATUS   HEALTH STATUS
+shelter   Synced        Healthy
+
+argocd        argocd-application-controller-0                       1/1   Running   0     3h
+argocd        argocd-redis-7c5c97d74d-zhwsx                         1/1   Running   0     3h
+argocd        argocd-repo-server-79bf45fb9d-tdxsz                   1/1   Running   0     3h
+argocd        argocd-server-547cb48886-bdb6q                        1/1   Running   0     3h
+shelter       shelter-766b76979c-qlqpx                              2/2   Running   0     7m21s
+shelter       shelter-scheduler-69b6b45678-7lghl                    1/1   Running   0     6m51s
+
+NAME             TYPE           CLUSTER-IP      EXTERNAL-IP      PORT(S)        AGE
+shelter-public   LoadBalancer   10.96.47.27     85.211.158.162   80:31362/TCP   100m
+shelter-web      ClusterIP      10.96.170.149   <none>           80/TCP         171m
+
+-- database connections from the app:
+📊 Connection Summary: 5/5 databases online
+[32m✓ All databases connected successfully![0m
+
+== Blob Storage (photos)
+blobs in shelter-images: 27
+
+== Key Vault secret names (values are never printed)
+   laravel-app-key
+   mariadb-booking-password
+   mysql-admin-password
+   postgres-admin-password
+   toyyibpay-category
+   toyyibpay-key
+

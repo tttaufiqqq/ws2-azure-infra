@@ -1,0 +1,70 @@
+# Builds the two app images (php-fpm and nginx) and pushes them to the project's
+# Azure Container Registry. Started by hand: it needs a tag, and the registry
+# only exists while the environment is up.
+#
+# Sign-in uses OIDC (bootstrap/ci.tf); the identity has AcrPush on the registry
+# through envs/dev (ci_principal_id). No registry password is stored anywhere.
+#
+# After a successful run, change the two image tags in the manifests repository
+# (apps/shelter/deployment.yaml and scheduler.yaml); Argo CD does the rest.
+
+name: image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag, for example v5"
+        required: true
+      app_ref:
+        description: "Branch or tag of the app repository to build"
+        required: false
+        default: "main"
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  APP_REPOSITORY: tttaufiqqq/Animal-Shelter-Workshop
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository (Dockerfile, nginx and PHP config)
+        uses: actions/checkout@v4
+        with:
+          path: infra
+
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.APP_REPOSITORY }}
+          ref: ${{ inputs.app_ref }}
+          path: app
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to the registry
+        run: az acr login --name "${{ vars.ACR_NAME }}"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push shelter-app
+        run: |
+          docker buildx build --push --target app \
+            --build-context cfg=infra/app-build \
+            -f infra/app-build/Dockerfile \
+            -t "${{ vars.ACR_NAME }}.azurecr.io/shelter-app:${{ inputs.tag }}" app
+
+      - name: Build and push shelter-web
+        run: |
+          docker buildx build --push --target web \
+            --build-context cfg=infra/app-build \
+            -f infra/app-build/Dockerfile \
+            -t "${{ vars.ACR_NAME }}.azurecr.io/shelter-web:${{ inputs.tag }}" app

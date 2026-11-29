@@ -1,0 +1,6 @@
+# Same account as envs/dev, but its own state file.
+resource_group_name  = "rg-ws2-dev-myw-tfstate"
+storage_account_name = "stws2tfmywxxxx"
+container_name       = "tfstate"
+key                  = "platform.terraform.tfstate"
+subscription_id      = "00000000-0000-0000-0000-000000000000"

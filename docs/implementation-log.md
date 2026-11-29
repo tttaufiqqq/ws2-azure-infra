@@ -1,0 +1,216 @@
+# Implementation log
+
+This log records how the environment was built on 27 November 2026, what failed, and why each decision was made.
+
+## 1. Goal
+
+Move the Laravel WS2 shelter system from a Proxmox and k3s homelab to Azure as a learning project, on a free-trial subscription. The requirements were:
+
+- Keep the app's five database connections and three engines working, including the MariaDB stored procedures and triggers.
+- No public endpoints on the databases, and no credential stored in the cluster or in Git.
+- Define everything as code so the environment can be destroyed and rebuilt.
+- Deploy the app with GitOps (Argo CD).
+
+## 2. Decisions
+
+| Decision | Choice | Reason |
+|---|---|---|
+| IaC tool | Terraform (`azurerm` ~> 4.0, 4.81 used) | Same tool as the homelab, one small module per layer |
+| State | Azure Storage with Entra ID auth, versioned | Replaces MinIO; bootstrapped once with local state |
+| Region | Malaysia West (`malaysiawest`) | Close to the user; the same size had worked there in an earlier project |
+| VM size | `Standard_B2als_v2` for the node and the VM | Older B-series sizes are not offered in this region; 2 + 2 vCPUs is the whole 4 vCPU quota |
+| Network | One VNet, delegated subnets | Hub and spoke needs a firewall, Bastion and a runner, which the credit and quota cannot carry |
+| Compute | AKS with one node, public API limited to one IP | A private API needs a runner inside the network |
+| Secrets | Key Vault CSI + Workload Identity | No password or token stored in pods |
+| App delivery | Argo CD from a separate public repo | Git as the source of truth; the repo holds names, never secrets |
+| MySQL TLS | App passes a CA path; server keeps TLS required | Keeps the server secure; costs a small app change |
+| Photos | Private Blob Storage, app streams them | No keys, no public access; replaces Cloudinary |
+
+## 3. Timeline
+
+| Step | What happened | Result |
+|---|---|---|
+| 0 | Earlier project: a VM in Southeast Asia failed with `SkuNotAvailable` for `Standard_B2s` | Led to checking quota and SKUs in every candidate region first |
+| 1 | Checked vCPU quota in five regions | 4 vCPUs per region everywhere; Malaysia West chosen |
+| 2 | Checked SKUs in Malaysia West | `Standard_B2als_v2` available; PostgreSQL and MySQL Burstable `B1ms` available; AKS 1.36 available |
+| 3 | Wrote and validated the Terraform: bootstrap, network, databases, ACR, Key Vault, AKS | `terraform validate` clean |
+| 4 | Applied `bootstrap/` | State account created |
+| 5 | Applied `envs/dev` | Interrupted by a network reset while saving state; recovered with a fresh plan (see 4.5) |
+| 6 | Verified MariaDB, Key Vault and the in-cluster network | MariaDB set up through a run-command; all three database hosts reachable from a pod |
+| 7 | Added Key Vault CSI, Workload Identity, a service endpoint and the app key | Applied, CSI pods running |
+| 8 | Installed Argo CD with Helm, trimmed for one node | Four pods running, node memory 62% |
+| 9 | Wrote the Dockerfile and built two images | 291 MB and 83 MB; a bug found by testing (see 4.14) |
+| 10 | Wrote the manifests; pushed to the public repo | Argo CD synced; both pods running |
+| 11 | Ran `db:check-connections` | 5/5 databases connected, including TLS to MySQL |
+| 12 | Ran `db:fresh-all --seed` as a one-off job | All five databases migrated and seeded |
+| 13 | Moved photos from Cloudinary to private Blob Storage | Storage account applied; write, read and delete tested from a pod |
+| 14 | Re-seeded; browsed the app; uploaded a photo through the form | Photos served by the app; the new upload confirmed in storage |
+| 15 | Fixed the report-form map (third-party tiles) and shipped `v4` | Both pods running `v4` |
+| 16 | Moved Argo CD, its `Application` and a public load balancer into Terraform (`envs/platform`); adopted the hand-installed Argo CD with `terraform import` | Plan was 2 to add, 1 to change, 0 to destroy; `http://ws2-shelter-gi5l.malaysiawest.cloudapp.azure.com` serves the app to the owner's IP only |
+| 17 | Tried to add Azure Front Door for HTTPS | Refused on a free-trial subscription; everything reverted (see 4.19) |
+| 18 | Destroyed everything: `envs/platform` (4), `envs/dev` (51, in two runs after a connection reset), `bootstrap` (5) | Every state file empty; the subscription holds only Azure's own `NetworkWatcherRG` |
+
+## 4. Problems and fixes
+
+### 4.1 `SkuNotAvailable`
+
+An earlier VM in Southeast Asia could not use `Standard_B2s`. Capacity is limited per region and per SKU, so quota and SKUs were checked in every candidate region before any Terraform ran. In Malaysia West the v1 B-series (`B1s`, `B1ms`, `B2s`, `B2ms`) are not offered at all; `Standard_B2als_v2` is.
+
+### 4.2 A SKU check printed nothing
+
+`az mysql flexible-server list-skus ... --query ...` returned an empty result and looked like "MySQL is not available". The query path was wrong: the MySQL CLI returns a different JSON shape from the PostgreSQL one. Running it without `--query` (`-o table`) showed the SKUs. Lesson: when a filtered command prints nothing, run it unfiltered before concluding anything.
+
+![MySQL SKU query returning null](evidence/Screenshot%202026-11-27%20152548.png)
+*`az mysql flexible-server list-skus` with a query that printed `"Skus": null` for every edition. The query shape was wrong, not the region (see [implementation log 4.2](implementation-log.md#42-a-sku-check-printed-nothing)).*
+
+
+### 4.3 PowerShell split `-backend-config=backend.hcl`
+
+`terraform init -backend-config=backend.hcl` failed with "No positional arguments are expected". PowerShell splits an argument at the dot. Quote it: `terraform init "-backend-config=backend.hcl"`. The same applies to `"-out=plan.tfplan"`.
+
+### 4.4 A stuck state lock
+
+A connection reset while `init` released the state lock left the blob leased but with no lock ID: `terraform plan` said "state blob is already locked" and `terraform force-unlock` said `blob metadata "terraformlockid" was empty`. The fix was to break the lease directly:
+
+```powershell
+az storage blob lease break --blob-name dev.terraform.tfstate --container-name tfstate --account-name <state account> --auth-mode login --lease-break-period 0
+```
+
+See [explainer 05](explainers/05-state-locking-and-the-stuck-lease.md).
+
+### 4.5 A connection reset in the middle of `apply`
+
+The first `apply` failed with `Error: executing request: Put ... HTTP response was nil; connection may have been reset` while saving state. No `errored.tfstate` file was written. Re-applying the saved plan failed with "Saved plan is stale", because part of the state had been saved. The recovery was a fresh `terraform plan`, which listed only what was missing, and `apply` of that. A final `terraform plan` reported no changes. After the second reset the network was the suspect; keep the machine awake and on a steady connection during an apply.
+
+![Connection reset and stale plan](evidence/Screenshot%202026-11-27%20164846.png)
+*The first apply failing with `HTTP response was nil; connection may have been reset` while saving state, then `Saved plan is stale` when the same plan is applied again.*
+
+![Second apply of `plan2.tfplan`](evidence/Screenshot%202026-11-27%20164833.png)
+*The second apply after the reset: 3 added, 1 changed, 0 destroyed. The three database passwords were created in Key Vault. Subscription IDs are blurred.*
+
+
+### 4.6 `Module not installed`
+
+Adding a module made the local cache out of date. Terraform keeps state in Azure but providers and modules in the working directory, so `terraform init "-backend-config=backend.hcl"` is needed again after adding a module. See [explainer 09](explainers/09-state-vs-working-directory.md).
+
+![`Module not installed`](evidence/Screenshot%202026-11-27%20202044.png)
+*`terraform plan` failing with `Module not installed` for `workload_identity`; `terraform init` fixes it.*
+
+
+### 4.7 Docker login to the registry failed
+
+`az acr login --expose-token` prints two warning lines, which ended up inside the `$token` variable in PowerShell and made Docker answer `unauthorized`. Adding `2>$null` fixed it. Passing the token to WSL through `WSLENV` is more reliable than piping it, because piping can add bytes depending on the PowerShell encoding. See [explainer 10](explainers/10-registry-login-commands.md).
+
+### 4.8 Long commands broke when pasted
+
+A terminal wrapped long commands inside quotes, so the shell on the other end saw a broken command twice (a MariaDB check over `az vm run-command`, and the in-cluster network test). The fix was to put the logic in a script file (`scripts/check-mariadb.sh`, `scripts/nettest.sh`) and send the file.
+
+![No changes, then an inline-script error](evidence/Screenshot%202026-11-27%20164822.png)
+*`terraform plan` reporting no changes, then an inline `az vm run-command invoke` failing with `Unterminated quoted string`.*
+
+![MariaDB check](evidence/Screenshot%202026-11-27%20193448.png)
+*`scripts/check-mariadb.sh` run through `az vm run-command`: MariaDB 10.11.14 active and listening on 3306, the `booking` database present, and the app user limited to host `10.20.%`. The password hash is blurred.*
+
+![In-cluster network test](evidence/Screenshot%202026-11-27%20194231.png)
+*`scripts/nettest.sh` run in a pod: each database name resolves to a private address and the connection succeeds (5432 for PostgreSQL, 3306 for both MySQL and MariaDB).*
+
+
+### 4.9 `az` queries with `&` or `(@)` failed silently
+
+In PowerShell, the `az.cmd` wrapper treats `&` and parentheses in a JMESPath query as shell syntax, and `2>$null` hid the error. Queries such as `sort_by([],&properties.lastModified)` and `length(@)` returned nothing. List the data and sort or count it in PowerShell instead.
+
+### 4.10 Provider deprecations
+
+Two arguments were renamed in the provider: `parent_id` became `user_assigned_identity_id` on the federated credential, and `resource_manager_id` became `id` on the storage container. Both worked but warned; both were changed.
+
+### 4.11 The Argo CD chart has no switch for ApplicationSet
+
+`applicationSet.enabled: false` did nothing in chart 10.20.0; the controller was still in the rendered output. `applicationSet.replicas: 0` was used instead. Rendering the chart with `helm template` before installing caught it.
+
+### 4.12 `kubectl` found no cluster from a non-interactive WSL shell
+
+Commands run through `wsl.exe -e bash -lc` did not load `~/.bashrc`, so `KUBECONFIG` was unset and `kubectl` fell back to `localhost:8080`. Export `KUBECONFIG=/mnt/c/Users/<you>/.kube/config` explicitly in such commands.
+
+### 4.13 The app forced `https://` in production
+
+`AppServiceProvider` calls `URL::forceScheme('https')` when `APP_ENV=production` (written for a proxy that terminates TLS). Over a plain-HTTP port-forward that would break every link. The cluster sets `APP_ENV=staging` until TLS is in front.
+
+### 4.14 nginx returned 403 for the home page
+
+The first nginx config used `try_files $uri $uri/ /index.php?...`. The web image has no PHP files, so for `/` nginx matched the directory, found no index file, and answered 403 instead of passing the request to PHP. Removing `$uri/` fixed it. Found by running both containers together before any deploy.
+
+### 4.15 MySQL refused unencrypted connections
+
+Azure MySQL requires TLS, and the app's connections sent no SSL option. The fix was in the app: each MySQL connection reads an optional CA path from `DB1_SSL_CA` to `DB3_SSL_CA`. The system CA bundle in the image already contains the roots that sign Azure's certificates. See [explainer 08](explainers/08-ssl-tls-and-the-mysql-choice.md).
+
+### 4.16 The report-form map showed "API KEY REQUIRED"
+
+The pin map on the report form used a CARTO basemap that now needs an API key. Every other map in the app already used OpenStreetMap tiles; this one was switched to match. Not an Azure issue.
+
+![Map tiles needing an API key](evidence/Screenshot%202026-11-27%20212351.png)
+*The report form's pin map showing `API KEY REQUIRED` tiles from a third-party provider, before the switch to OpenStreetMap.*
+
+![Map and photos](evidence/Screenshot%202026-11-27%20212248.png)
+*The report details with the OpenStreetMap map and the two photos.*
+
+
+### 4.17 The public name did not resolve (`NXDOMAIN`)
+
+Browsing to the Azure name right after writing the Terraform gave `DNS_PROBE_FINISHED_NXDOMAIN`. The name only exists once Azure has built the load balancer, and nothing had been applied yet: no `platform.terraform.tfstate` in the state account, no `shelter-public` Service. Applying `envs/platform` created it within seconds, and it resolved straight away.
+
+![`NXDOMAIN` before the platform apply](evidence/Screenshot%202026-11-27%20214427.png)
+*The browser showing `DNS_PROBE_FINISHED_NXDOMAIN` for the Azure name before `envs/platform` had been applied.*
+
+
+### 4.18 Terraform had to adopt a hand-installed Argo CD
+
+Argo CD was first installed with `helm install`, so creating it again from Terraform would have collided. The fix was `terraform import helm_release.argocd argocd/argocd` and `terraform import kubernetes_namespace_v1.app shelter`, after deleting the hand-made `Application` (which leaves the running app untouched). A separate root (`envs/platform`) is needed because a Kubernetes provider cannot be configured for a cluster created in the same apply.
+
+### 4.19 Azure Front Door is not allowed on a free-trial subscription
+
+Front Door Standard was added for HTTPS. The apply failed creating the profile: `BadRequest: Free Trial and Student account is forbidden for Azure Frontdoor resources.` It had already switched the load balancer to "Front Door only" (the Service change ran first), so the public address went down until a second apply restored the IP allow-list. All Front Door code, the nginx changes it needed and the images built for it were removed. Lesson: check what a subscription type may create before designing around a paid service.
+
+### 4.20 A connection reset during the big destroy
+
+The `envs/dev` destroy removed the cluster, databases, VM, registry, Key Vault and storage, then failed saving state: `Put ... dev.terraform.tfstate: HTTP response was nil; connection may have been reset`. There was no `errored.tfstate` and the blob's lease was `available`, so nothing was stuck. A fresh `terraform plan -destroy` found that Azure had already deleted most things and listed only the 10 that were left (the network, DNS zones and two resource groups); applying that finished the job.
+
+### 4.21 New secrets did not reach the running pods
+
+The ToyyibPay sandbox key and category were added to Key Vault after the pods were already running. The Key Vault CSI driver mounts and syncs secrets when a pod starts, so the running pods kept the old environment. `kubectl rollout restart deploy/shelter deploy/shelter-scheduler -n shelter` started new pods that mounted the new values.
+
+![Restart after adding secrets](evidence/Screenshot%202026-11-27%20232529.png)
+*`kubectl rollout restart` of both Deployments after the ToyyibPay secrets were added, with the new pods coming up.*
+
+## 5. What was not tried
+
+A rebuild from scratch after the destroy (the destroy itself worked, and is recorded above), backup and restore, any failure of a database or the node, and the app's automated test suite.
+
+## 6. Evidence by step
+
+Screenshots taken while building, in the order they were made. All of them are listed, with captions, in the [evidence index](evidence/README.md).
+
+### Workload Identity and Key Vault CSI (timeline step 7)
+
+![Apply complete](evidence/Screenshot%202026-11-27%20202609.png)
+*That apply finished: 5 added, 3 changed, 0 destroyed, with the `parent_id` deprecation warning. Subscription IDs are blurred.*
+
+![Key Vault CSI pods](evidence/Screenshot%202026-11-27%20202802.png)
+*The Key Vault CSI driver and Azure provider pods running in `kube-system`.*
+
+![Plan after the change](evidence/Screenshot%202026-11-27%20203125.png)
+*`terraform plan` after the apply: "No changes". Resource IDs are blurred.*
+
+### The app running (timeline steps 11 to 14)
+
+![Application healthy, 5/5 databases](evidence/Screenshot%202026-11-27%20204351.png)
+*`kubectl get applications` showing `shelter` Synced and Healthy, and `php artisan db:check-connections` reporting 5/5 databases online.*
+
+![Fresh migration job](evidence/Screenshot%202026-11-27%20204732.png)
+*The one-off `db-fresh-all` job dropping tables in all five databases and running the migrations.*
+
+![Landing page](evidence/Screenshot%202026-11-27%20211939.png)
+*The app's landing page through a port-forward on `localhost:8081`.*
+
+![Report with photos](evidence/Screenshot%202026-11-27%20212050.png)
+*The admin view of report #40 with its two photos, served from Blob Storage through `/media`. The reporter's email is blurred.*
+

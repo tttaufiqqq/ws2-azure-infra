@@ -1,0 +1,15 @@
+#cloud-config
+package_update: true
+packages:
+  - mariadb-server
+write_files:
+  - path: /etc/mysql/mariadb.conf.d/99-ws2.cnf
+    content: |
+      [mysqld]
+      # Listen on the private NIC; the NSG only admits the AKS subnet on 3306.
+      bind-address = 0.0.0.0
+      character-set-server = utf8mb4
+      collation-server = utf8mb4_unicode_ci
+runcmd:
+  - systemctl enable mariadb
+  - systemctl restart mariadb

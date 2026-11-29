@@ -1,0 +1,45 @@
+# Applies to the build context (the app repository). Keeps the context small,
+# the build cache stable, and secrets / dev-only files out of the image.
+
+# Version control and editors
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.claude
+.editorconfig
+
+# Secrets and local environment: configuration is injected at runtime
+.env
+.env.*
+
+# Rebuilt inside the image, never copied from the host
+vendor
+node_modules
+public/build
+
+# Would break or expose the site if shipped
+public/hot
+public/storage
+public/test-ip-detection.php
+
+# Runtime data and caches from the host
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+storage/framework/testing
+storage/pail
+storage/*.key
+bootstrap/cache/*.php
+database/*.sqlite
+
+# Tests, docs and tooling that production does not need
+tests
+docs
+*.md
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+handoff.md

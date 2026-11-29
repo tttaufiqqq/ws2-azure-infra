@@ -1,0 +1,41 @@
+# Argo CD, trimmed for a single 2 vCPU / 4 GB node that also runs the app.
+# Chart: argo/argo-cd 10.20.0 (Argo CD v3.6.3)
+#
+#   helm install argocd argo/argo-cd --version 10.20.0 -n argocd --create-namespace -f argocd/values.yaml
+
+# Not used here: single sign-on, notifications, ApplicationSets.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+# This chart version has no "enabled" switch for ApplicationSet, so run 0 replicas.
+applicationSet:
+  replicas: 0
+
+configs:
+  params:
+    # TLS is not terminated by Argo CD here: the UI is reached through
+    # `kubectl port-forward`, never exposed to the internet.
+    server.insecure: true
+
+controller:
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { memory: 384Mi }
+
+server:
+  service:
+    type: ClusterIP
+  resources:
+    requests: { cpu: 25m, memory: 96Mi }
+    limits: { memory: 192Mi }
+
+repoServer:
+  resources:
+    requests: { cpu: 25m, memory: 128Mi }
+    limits: { memory: 320Mi }
+
+redis:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 64Mi }

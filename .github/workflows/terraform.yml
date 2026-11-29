@@ -1,0 +1,117 @@
+# Checks every Terraform root on each pull request, and shows a plan for envs/dev.
+#
+# Sign-in uses OIDC (bootstrap/ci.tf): no password or key is stored in GitHub.
+# That identity is read-only on the subscription, so a pull request can show what
+# would change but cannot change anything.
+#
+# Limits, on purpose:
+#  - The plan runs with -refresh=false and -lock=false. The Key Vault and Storage
+#    firewalls admit only the owner's IP, so a GitHub runner cannot read them. The
+#    plan therefore compares the code with the saved state, not with live Azure.
+#    A full plan needs a self-hosted runner inside the VNet.
+#  - Nothing here applies anything. Apply stays a manual step (docs/deploy.md).
+
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - "bootstrap/**"
+      - "envs/**"
+      - "modules/**"
+      - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write # needed to request the OIDC token
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: fmt and validate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        root: [bootstrap, envs/dev, envs/platform]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.6
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validate ${{ matrix.root }}
+        working-directory: ${{ matrix.root }}
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  plan:
+    name: plan envs/dev (state only)
+    needs: validate
+    # Only when the repository variables from bootstrap's output are set.
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # Not real values: a state-only plan needs them to exist, nothing more.
+      TF_VAR_admin_ip: ${{ vars.ADMIN_IP }}
+      TF_VAR_ssh_public_key: ${{ vars.SSH_PUBLIC_KEY }}
+      TF_VAR_toyyibpay_key: ${{ secrets.TOYYIBPAY_KEY }}
+      TF_VAR_toyyibpay_category: ${{ secrets.TOYYIBPAY_CATEGORY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.6
+          terraform_wrapper: false
+
+      - name: Init with the remote state
+        working-directory: envs/dev
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=dev.terraform.tfstate" \
+            -backend-config="subscription_id=${{ vars.AZURE_SUBSCRIPTION_ID }}"
+
+      - name: Plan
+        id: plan
+        working-directory: envs/dev
+        run: |
+          set +e
+          terraform plan -input=false -refresh=false -lock=false -no-color -detailed-exitcode > plan.txt 2>&1
+          code=$?
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          # 0 = no changes, 2 = changes (both fine), 1 = error
+          if [ "$code" -eq 1 ]; then cat plan.txt; exit 1; fi
+
+      - name: Show the plan on the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = fs.readFileSync('envs/dev/plan.txt', 'utf8');
+            if (body.length > 60000) body = body.slice(0, 60000) + '\n... (cut)';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '### Terraform plan, envs/dev (state only, not refreshed)\n```\n' + body + '\n```'
+            });

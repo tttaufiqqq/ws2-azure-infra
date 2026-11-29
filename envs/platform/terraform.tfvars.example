@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (never commit the real one).
+subscription_id = "00000000-0000-0000-0000-000000000000"   # az account show --query id -o tsv
+admin_ip        = "203.0.113.7"                             # curl.exe -s https://checkip.amazonaws.com
+
+# Optional
+# public_allowed_ips     = ["198.51.100.20"]                # e.g. a lecturer, for a demo
+# expose = "public_lb"                                      # the older public load balancer (plain HTTP)
+# expose = "none"                                           # port-forward only

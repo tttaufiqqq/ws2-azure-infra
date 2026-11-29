@@ -1,0 +1,17 @@
+cl# Copy to terraform.tfvars (never commit the real one).
+subscription_id = "00000000-0000-0000-0000-000000000000"   # az account show --query id -o tsv
+admin_ip        = "203.0.113.7"                             # curl -s https://api.ipify.org
+ssh_public_key  = "ssh-ed25519 AAAA... you@host"            # cat ~/.ssh/id_ed25519.pub
+
+# ToyyibPay SANDBOX credentials (from your dev.toyyibpay.com account). Terraform
+# stores them in Key Vault, so a rebuild needs no manual step.
+toyyibpay_key      = "00000000-0000-0000-0000-000000000000"
+toyyibpay_category = "abcd1234"
+
+# --- Optional (added after the first build) ---
+# alert_email     = "you@example.com"      # alerts and budget warnings
+# budget_amount   = 100                    # monthly budget in the billing currency
+# ci_principal_id = "<bootstrap output>"   # lets the image workflow push to the registry
+# enable_firewall = false                  # skip Azure Firewall (about $0.40 an hour)
+# enable_defender = false                  # if the subscription refuses a Defender plan
+# allow_everyone  = true                   # open the site to everyone, not only admin_ip
