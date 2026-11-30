@@ -1,5 +1,9 @@
 # Manual steps
 
+<!-- docs-nav:start -->
+**[← Previous: Load and zero-downtime testing](loadtesting.md) | [Docs index](README.md) | [Next: Restore drill →](restore-drill.md)**
+<!-- docs-nav:end -->
+
 This article lists the commands that had to be run by hand while building, testing and tearing down the environment: what each is for, when to use it, and the exact command. The normal path is in [Deploy](deploy.md); this is what to do when something leaves the normal path.
 
 Shells: `az`, `terraform`, `gh` and `curl.exe` run in Windows PowerShell; `kubectl`, `helm` and `docker` run in WSL (`wsl.exe -e bash -lc '...'`). In a non-interactive WSL command, start with `export KUBECONFIG=/mnt/c/Users/<you>/.kube/config`. Replace `<suffix>` with the environment's random suffix (the last part of the Key Vault name, for example `rmgn`).
@@ -298,3 +302,7 @@ Remove-Item envs\dev\backend.hcl, envs\platform\backend.hcl, bootstrap\terraform
 ```
 
 Do **not** use `docker image prune -a`: it deletes every unused image on the machine, including other projects'.
+
+<!-- docs-nav:start -->
+**[← Previous: Load and zero-downtime testing](loadtesting.md) | [Docs index](README.md) | [Next: Restore drill →](restore-drill.md)**
+<!-- docs-nav:end -->

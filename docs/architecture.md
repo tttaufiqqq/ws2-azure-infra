@@ -1,6 +1,10 @@
 # Architecture
 
-This article explains what is deployed and why each piece exists. It describes the environment as built, tested and destroyed on 30 November 2026. The first build on 27 November was smaller: a plain HTTP load balancer, no firewall, monitoring or backup ([Implementation log](implementation-log.md#7-the-second-build-the-added-layers-deployed-and-tested-30-november-2026)). The original, larger plan is kept on pages 2 and 3 of [`architecture/architecture.drawio`](architecture/architecture.drawio); [Roadmap](roadmap.md) records what changed.
+<!-- docs-nav:start -->
+**[← Docs index](README.md) | [Next: Docker images →](docker.md)**
+<!-- docs-nav:end -->
+
+This article explains what is deployed and why each piece exists. It describes the environment as built, tested and destroyed on 30/11/2026. The first build on 27/11 was smaller: a plain HTTP load balancer, no firewall, monitoring or backup ([Implementation log](implementation-log.md#6-the-second-build-the-added-layers-deployed-and-tested-30112026)). The original, larger plan is kept on pages 2 and 3 of [`architecture/architecture.drawio`](architecture/architecture.drawio); [Roadmap](roadmap.md) records what changed.
 
 ## 1. The starting point
 
@@ -42,10 +46,10 @@ No foreign key or JOIN can cross a connection, so cross-database rules live in a
 | Defender for Cloud plans, Azure Policy | `modules/hardening` | Defender for Containers, Key Vault and Servers; policy for allowed locations and storage network rules |
 | Managed identity and federated credentials for GitHub Actions | `bootstrap/ci.tf` | Reader on the subscription, write access to the state, `AcrPush` on the registry; it cannot create or change anything |
 
-![All resources in the portal](evidence/Screenshot%202026-11-27%20194507.png)
+![All resources in the portal](evidence/20-all-resources-in-the-portal.png)
 *The first build: its 21 resources in Resource Manager. Account details are blurred. The final environment had 46 (see [the final-state record](evidence/final-state-2026-11-30.txt)).*
 
-![AKS node scale set](evidence/Screenshot%202026-11-27%20194522.png)
+![AKS node scale set](evidence/21-aks-node-scale-set.png)
 *The node's scale set: `Standard_B2als_v2`, 2 vCPUs and 4 GiB of memory, in the managed resource group `MC_...`. The subscription ID is blurred.*
 
 
@@ -74,7 +78,7 @@ Pods use a separate overlay range (`10.244.0.0/16`) and services `10.96.0.0/16`.
 
 Delivery takes a separate path: you push the image to the registry from WSL, Argo CD pulls the manifests from GitHub, and AKS pulls the image with its own identity. All of that outbound traffic from the nodes goes through the firewall.
 
-![Load balancer backend pools](evidence/Screenshot%202026-11-27%20194600.png)
+![Load balancer backend pools](evidence/23-load-balancer-backend-pools.png)
 *The first build: the backend pools of the cluster's `kubernetes` load balancer, which then served the public address directly.*
 
 
@@ -98,10 +102,10 @@ What the design does:
 
 What it does not do: no network policy or pod security enforcement beyond non-root containers with dropped capabilities, no private AKS API (both need a runner inside the network, which the quota does not allow), and no certificate that browsers trust (the gateway's is self-issued; a trusted one needs a domain of your own). The seeded user accounts use a trivial password.
 
-![Node network rules](evidence/Screenshot%202026-11-27%20194539.png)
+![Node network rules](evidence/22-node-network-rules.png)
 *The first build: the node's network security group with the three default inbound rules (allow virtual network, allow load balancer, deny everything else).*
 
-![Key Vault firewall and secrets](evidence/Screenshot%202026-11-27%20202855.png)
+![Key Vault firewall and secrets](evidence/28-key-vault-firewall-and-secrets.png)
 *The Key Vault network rules (the admin address and the AKS subnet) and the four secrets, listed from WSL. The address and subscription ID are blurred.*
 
 
@@ -130,7 +134,7 @@ One Log Analytics workspace (capped at 1 GB a day) receives Container Insights d
 | Separate storage account for photos | Different firewall, key and lifecycle needs from the Terraform state account. See [explainer 12](explainers/12-photos-in-blob-storage.md) |
 | The app streams photos | Keeps the storage account private and keyless. A public container or signed links would be simpler but weaker |
 | MySQL TLS handled in the app | The server keeps `require_secure_transport` on; the app passes a CA path |
-| One Dockerfile, two images | nginx and php-fpm are separate processes with separate lifecycles. See [explainer 07](explainers/07-the-docker-image.md) |
+| One Dockerfile, two images | nginx and php-fpm are separate processes with separate lifecycles. See [Docker images](docker.md) |
 
 ## 7. Naming
 
@@ -138,4 +142,8 @@ Pattern: `<type>-<project>-<env>-<region>[-<role>]`, for example `aks-ws2-dev-my
 
 ## Diagram sources
 
-The diagrams are drawn from [`architecture/architecture.drawio`](architecture/architecture.drawio), which has three pages: **as deployed** (the one to keep current), and the original plan with three database servers and with five. Edit it at [app.diagrams.net](https://app.diagrams.net), export the first page as `docs/architecture/architecture.png`, and commit both files. The as-deployed page was updated on 30 November 2026 to the environment that was tested.
+The diagrams are drawn from [`architecture/architecture.drawio`](architecture/architecture.drawio), which has three pages: **as deployed** (the one to keep current), and the original plan with three database servers and with five. Edit it at [app.diagrams.net](https://app.diagrams.net), export the first page as `docs/architecture/architecture.png`, and commit both files. The as-deployed page was updated on 30/11/2026 to the environment that was tested.
+
+<!-- docs-nav:start -->
+**[← Docs index](README.md) | [Next: Docker images →](docker.md)**
+<!-- docs-nav:end -->

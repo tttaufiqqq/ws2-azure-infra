@@ -1,11 +1,15 @@
 # Restore drill: the MariaDB VM
 
+<!-- docs-nav:start -->
+**[← Previous: Manual steps](manual-steps.md) | [Docs index](README.md)**
+<!-- docs-nav:end -->
+
 This article shows how to prove that the MariaDB backups work. A backup that has never been restored is a hope, not a backup.
 
 > [!NOTE]
-> Run on 30 November 2026 ([Testing](testing.md), tests B3 to B6). The dump and its restore, a restore to disks, and a full restore of the VM from a recovery point all passed. The commands below are the ones that worked.
+> Run on 30/11/2026 ([Testing](testing.md), tests B3 to B6). The dump and its restore, a restore to disks, and a full restore of the VM from a recovery point all passed. The commands below are the ones that worked.
 
-## What protects what
+## 1. What protects what
 
 | Data | Protected by | Restore with |
 |---|---|---|
@@ -15,7 +19,7 @@ This article shows how to prove that the MariaDB backups work. A backup that has
 
 The VM backup is crash-consistent: the disk is captured as if the power had been cut. InnoDB replays its log on start, so the data is recovered, but a write in flight at the moment of the snapshot is lost. The dump is consistent to the instant it starts.
 
-## 1. Take a logical dump (PowerShell)
+## 2. Take a logical dump (PowerShell)
 
 ```powershell
 az vm run-command invoke -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb --command-id RunShellScript --scripts "@scripts/mariadb-dump.sh" --query "value[0].message" -o tsv
@@ -23,7 +27,7 @@ az vm run-command invoke -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb --comm
 
 It prints the file name, a `gzip ok` check and how many procedures and triggers the dump holds. That count is the quick test that the stored procedures survived.
 
-## 2. Restore the dump into a scratch database
+## 3. Restore the dump into a scratch database
 
 Do this on the VM (use `az vm run-command` again), never over the live `booking` database first:
 
@@ -38,7 +42,7 @@ mariadb -e "DROP DATABASE booking_restore"
 
 The two row counts and the two routine counts should match. (Table names depend on the app's schema; adjust the query.)
 
-## 3. Restore the VM from Azure Backup (PowerShell)
+## 4. Restore the VM from Azure Backup (PowerShell)
 
 Take a backup first (a few minutes to half an hour), so there is a recovery point that holds the current data. Then write something after it, so the restore has something to prove:
 
@@ -65,6 +69,10 @@ az vm start -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb
 
 On the restored VM `systemctl is-active mariadb` should say `active` without help, `booking` should have the same tables, routines and triggers as at backup time (6, 24 and 11 here), and `restore_marker` should be **gone**. Test B6 does all of this and checks it.
 
-## 4. Record it
+## 5. Record it
 
 Write down the date, the dump size, the counts from step 2 and how long it took. That is the evidence.
+
+<!-- docs-nav:start -->
+**[← Previous: Manual steps](manual-steps.md) | [Docs index](README.md)**
+<!-- docs-nav:end -->

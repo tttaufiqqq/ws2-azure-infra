@@ -22,10 +22,10 @@ The state is data about the real world. The working directory is a local cache o
 
 It is not needed for edits to existing resources or variables.
 
-![`Module not installed`](../evidence/Screenshot%202026-11-27%20202044.png)
+![`Module not installed`](../evidence/24-module-not-installed.png)
 *`terraform plan` failing with `Module not installed` for `workload_identity`; `terraform init` fixes it.*
 
-![`init` succeeds](../evidence/Screenshot%202026-11-27%20162341.png)
+![`init` succeeds](../evidence/11-init-succeeds.png)
 *`terraform init` on retry, reusing `azurerm` v4.81.0, `random` v3.9.1 and `time` v0.14.2.*
 
 

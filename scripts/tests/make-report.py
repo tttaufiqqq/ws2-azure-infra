@@ -57,7 +57,7 @@ dates = sorted(r["when"] for r in rows)
 
 # ----------------------------------------------------------------------------- testing.md
 FINDINGS = """
-## What testing found
+## 4. What testing found
 
 Everything below was found by running the tests against the real environment, not by reading the code. Each one was fixed and the test that exposed it now passes, except where stated.
 
@@ -85,7 +85,7 @@ Everything below was found by running the tests against the real environment, no
 | 15 | B6 | A deallocated VM still counts against the vCPU quota in this subscription (checked for ten minutes), so a second VM could not be created for the restore test. | The restore test swaps the failed VM's OS disk for the disk restored from the recovery point instead. |
 | 16 | Reviewing my own tests | Two tests could pass without measuring anything: a load test compared a missing error rate (`$null -lt 2` is true in PowerShell), and an earlier restore test matched the word "Completed" inside "CompletedWithWarnings". | A run with no measurement now fails. Both were caught before the results were relied on. |
 
-### Bugs in the tests themselves
+### 4.1 Bugs in the tests themselves
 
 Many of the early failures were mistakes in the tests, not in the infrastructure. They are listed because a test that fails for the wrong reason, or passes for the wrong reason, is worse than no test:
 
@@ -103,13 +103,13 @@ Many of the early failures were mistakes in the tests, not in the infrastructure
 - An empty string passed as a command-line argument made Python's argument parser reject the whole call.
 - An inline SQL script with nested quotes arrived at MariaDB as `\"`.
 
-### Trade-off: Container Insights on a single small node
+### 4.2 Trade-off: Container Insights on a single small node
 
 Container Insights works (M2 and M3 pass), and it is the part of the platform that costs the most memory: about 860 Mi reserved out of 2.78 Gi, on a node that also runs Argo CD, the app and the system pods. On this node the choice is between container-level logs and room for a second app replica or a larger job. The code keeps it on, with the Argo CD requests trimmed to make room, and `enable_container_insights` is a single switch.
 """
 
 NOT_TESTED = """
-## What was not tested
+## 5. What was not tested
 
 | Not tested | Why |
 |---|---|
@@ -129,20 +129,20 @@ lines.append("# Testing\n")
 lines.append(
     f"This article lists every test run against the deployed environment, what each one proves and how it came out. "
     f"**{n['PASS']} of {total} passed, {n['FAIL']} failed, {n['SKIP']} skipped.** "
-    f"They ran on 30 November 2026 against the real subscription, and the environment was destroyed afterwards "
+    f"They ran on 30/11/2026 against the real subscription, and the environment was destroyed afterwards "
     f"(see [Cost and teardown](cost-and-teardown.md)).\n"
 )
 lines.append("> [!NOTE]\n> The evidence for each test is the saved output of the command itself, in [`docs/evidence/tests`](evidence/tests/README.md). "
              "Personal values (subscription and tenant IDs, the admin IP, e-mail addresses) were redacted automatically when the output was saved. "
              "A passing test only means the check I wrote passed; the list of things not tested is at the end.\n")
-lines.append("## How to run them\n")
+lines.append("## 1. How to run them\n")
 lines.append("```powershell\n.\\scripts\\tests\\run-tests.ps1                      # everything that can run\n"
              ".\\scripts\\tests\\run-tests.ps1 -Group edge,gitops    # some groups\n"
              ".\\scripts\\tests\\run-tests.ps1 -Only E5,E10          # single tests\n"
              "python scripts/tests/make-report.py                     # rebuild this article from the results\n```\n")
 lines.append("The runner needs `az` (signed in), `terraform` and `curl.exe` in Windows, and `kubectl`, `openssl` and `python3` in WSL. "
              "The environment must be deployed first ([Deploy](deploy.md)). The `firewall` group runs only after `enable_firewall = true`.\n")
-lines.append("## Results at a glance\n")
+lines.append("## 2. Results at a glance\n")
 lines.append("![Overview of all test results](evidence/tests/results-overview.png)\n")
 lines.append("| Area | Tests | Passed | Failed | Skipped |\n|---|---|---|---|---|")
 for g, (name, _) in GROUPS.items():
@@ -152,12 +152,14 @@ for g, (name, _) in GROUPS.items():
     lines.append(f"| {name} | {len(rs)} | {sum(r['status']=='PASS' for r in rs)} | {sum(r['status']=='FAIL' for r in rs)} | {sum(r['status']=='SKIP' for r in rs)} |")
 lines.append("")
 
-lines.append("## The tests\n")
+lines.append("## 3. The tests\n")
+sec = 0
 for g, (name, why) in GROUPS.items():
     rs = by_group.get(g, [])
     if not rs:
         continue
-    lines.append(f"### {name}\n\n{why}\n")
+    sec += 1
+    lines.append(f"### 3.{sec} {name}\n\n{why}\n")
     lines.append("| ID | What it checks | Result | Note |\n|---|---|---|---|")
     for r in rs:
         mark = {"PASS": "pass", "FAIL": "**FAIL**", "SKIP": "skipped"}[r["status"]]
@@ -167,7 +169,7 @@ for g, (name, why) in GROUPS.items():
     lines.append("")
 
 lines.append(FINDINGS.strip("\n") + "\n")
-lines.append("### Screenshots\n")
+lines.append("### 4.3 Screenshots\n")
 for f, cap in [("site-home-https.png", "The app over HTTPS through the gateway (headless Edge, certificate warning ignored)."),
                ("waf-blocked-sqli.png", "The same browser sending a SQL-injection probe: the gateway answers 403 before the app sees it. Before the cookie exclusion in finding 5, this same page was what a browser holding a session cookie got for `/login`."),
                ("site-login-after-fix.png", "The login page in a browser session that already holds Laravel's cookies. This request was blocked before the exclusion in finding 5.")]:
@@ -175,6 +177,8 @@ for f, cap in [("site-home-https.png", "The app over HTTPS through the gateway (
         lines.append(f"![{cap}](evidence/tests/{f})\n*{cap}*\n")
 lines.append(NOT_TESTED.strip("\n") + "\n")
 (ROOT / "docs" / "testing.md").write_text("\n".join(lines), encoding="utf-8")
+import subprocess, sys
+subprocess.run([sys.executable, str(ROOT / "scripts" / "docs-nav.py")], check=True)   # keeps the Previous/Next links
 
 # ----------------------------------------------------------------------------- evidence README
 ev = ["# Test evidence\n",
@@ -214,7 +218,7 @@ width = pad + per_row * (tile_w + pad) + 10
 img = Image.new("RGB", (width, height), (248, 248, 250))
 d = ImageDraw.Draw(img)
 d.text((12, 12), f"{n['PASS']} of {total} tests passed   |   {n['FAIL']} failed   |   {n['SKIP']} skipped", fill=(30, 30, 40), font=big)
-d.text((12, 42), "Environment tests, 30 Nov 2026 (green = pass, red = fail, grey = skipped)", fill=(90, 90, 100), font=small)
+d.text((12, 42), "Environment tests, 30/11/2026 (green = pass, red = fail, grey = skipped)", fill=(90, 90, 100), font=small)
 y = 70
 for g, name, rs in sections:
     d.text((12, y + 4), name, fill=(40, 40, 60), font=font)

@@ -33,7 +33,7 @@ foreach ($r in $regions) { "== $r"; az vm list-usage --location $r --query $q -o
 
 The family limits and the total both apply. A VM must fit under its family limit **and** under `cores`.
 
-![vCPU quota in five regions](../evidence/Screenshot%202026-11-27%20152249.png)
+![vCPU quota in five regions](../evidence/02-vcpu-quota-in-five-regions.png)
 *`az vm list-usage` for five regions. Every region shows a limit of 4 vCPUs, with nothing used.*
 
 

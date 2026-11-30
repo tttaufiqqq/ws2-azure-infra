@@ -1,6 +1,6 @@
 # 0003. No stored credentials: Workload Identity and Key Vault CSI
 
-**Status:** accepted, 2026-11-28 (decisions 0001 to 0006 date from the build on 27 November 2026).
+**Status:** accepted, 2026-11-28 (decisions 0001 to 0006 date from the build on 27/11/2026).
 
 ## Context
 

@@ -1,4 +1,4 @@
-Final state of the environment, taken just before the second teardown.
+Final state of the environment, taken just before the third teardown.
 Taken: 2026-11-30 16:24 local time. GUIDs, the admin IP and e-mail addresses are redacted.
 
 ==============================================================================

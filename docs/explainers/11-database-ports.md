@@ -24,7 +24,7 @@ Check inside a pod:
 kubectl exec -n shelter deploy/shelter -c app -- sh -c 'printenv | grep -E "^DB[1-5]_(HOST|PORT)=" | sort'
 ```
 
-![In-cluster network test](../evidence/Screenshot%202026-11-27%20194231.png)
+![In-cluster network test](../evidence/19-in-cluster-network-test.png)
 *`scripts/nettest.sh` run in a pod: each database name resolves to a private address and the connection succeeds (5432 for PostgreSQL, 3306 for both MySQL and MariaDB).*
 
 

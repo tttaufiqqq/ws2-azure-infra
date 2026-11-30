@@ -14,7 +14,7 @@ A saved plan file counts as already-approved. You ran `terraform plan "-out=plan
 | `terraform apply "plan.tfplan"` | **No** | The saved plan, exactly as reviewed |
 | `terraform apply -auto-approve` | No | A new plan made on the spot, not shown first |
 
-![Plan: Workload Identity and Key Vault CSI](../evidence/Screenshot%202026-11-27%20202258.png)
+![Plan: Workload Identity and Key Vault CSI](../evidence/25-plan-workload-identity-and-key-vault-csi.png)
 *The saved plan for the Workload Identity change: 5 to add, 3 to change, 0 to destroy, followed by `terraform apply "plan3.tfplan"`, which does not ask for confirmation. The tenant ID is blurred.*
 
 

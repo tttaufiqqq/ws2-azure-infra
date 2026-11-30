@@ -31,10 +31,10 @@ Releasing the lock is also two steps: clear the tag, then release the lease.
 
 An infinite lease never expires by itself.
 
-![`init` fails unlocking state](../evidence/Screenshot%202026-11-27%20162335.png)
+![`init` fails unlocking state](../evidence/10-init-fails-unlocking-state.png)
 *`terraform init` succeeding at the backend but failing to release the lock: `HTTP response was nil; connection may have been reset`. The lock ID is blurred.*
 
-![Stuck lock and failed `force-unlock`](../evidence/Screenshot%202026-11-27%20162517.png)
+![Stuck lock and failed `force-unlock`](../evidence/12-stuck-lock-and-failed-force-unlock.png)
 *`terraform plan` failing with `state blob is already locked`, then `terraform force-unlock` failing with `blob metadata "terraformlockid" was empty`. The lock ID is blurred.*
 
 

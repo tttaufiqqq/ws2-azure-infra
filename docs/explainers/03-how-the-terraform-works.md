@@ -25,7 +25,7 @@ A **module** is a folder of `.tf` files with inputs (`variables.tf`) and outputs
 
 Terraform needs somewhere to store its state, but that place is itself infrastructure. `bootstrap/` solves it by creating the storage account **using local state once**. It enables blob versioning and 7-day soft delete so a damaged state file can be recovered, and gives you the `Storage Blob Data Contributor` role so the backend can use Entra ID login instead of an account key. Destroy it last.
 
-![State container in the portal](../evidence/Screenshot%202026-11-27%20162243.png)
+![State container in the portal](../evidence/09-state-container-in-the-portal.png)
 *The `tfstate` container in the portal, holding `dev.terraform.tfstate`.*
 
 

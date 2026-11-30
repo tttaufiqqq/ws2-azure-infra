@@ -1,9 +1,13 @@
 # Roadmap and status
 
-This article lists the original build phases and records what happened to each. The plan was written for a full production-style landing zone. The first build (27 November 2026) was on a free-trial subscription (4 vCPU quota, $133 credit), so some phases were done in a smaller form and some were not built.
+<!-- docs-nav:start -->
+**[← Previous: Deploy, redeploy and destroy](deploy.md) | [Docs index](README.md) | [Next: Implementation log →](implementation-log.md)**
+<!-- docs-nav:end -->
+
+This article lists the original build phases and records what happened to each. The plan was written for a full production-style landing zone. The first build (27/11/2026) was on a free-trial subscription (4 vCPU quota, $133 credit), so some phases were done in a smaller form and some were not built.
 
 > [!NOTE]
-> The layers added after the first build (edge, monitoring, backup, firewall, hardening, CI) were deployed and tested on 30 November 2026. The tests, what they found and what was not tested are in [Testing](testing.md).
+> The layers added after the first build (edge, monitoring, backup, firewall, hardening, CI) were deployed and tested on 30/11/2026. The tests, what they found and what was not tested are in [Testing](testing.md).
 
 ## 1. Status by phase
 
@@ -26,7 +30,7 @@ This article lists the original build phases and records what happened to each. 
 | Constraint | Effect |
 |---|---|
 | 4 vCPUs per region on the free trial | AKS (2) plus the MariaDB VM (2) uses all of it, so no runner VM, no second node, no replicas |
-| $133 of credit, expiring 2 December 2026 | Firewall, Front Door, Application Gateway, Bastion, Defender and Grafana were left out |
+| $133 of credit, expiring 02/12/2026 | Firewall, Front Door, Application Gateway, Bastion, Defender and Grafana were left out |
 | Older B-series VM sizes not offered in Malaysia West | `Standard_B2als_v2` for both the node and the VM |
 
 ## 3. What is left
@@ -44,3 +48,7 @@ Everything the plan asked for is built and tested except what the subscription c
 - **Data before compute.** Finding a procedure that does not port is cheap early and expensive late.
 - **Cheap parts before expensive parts.** The firewall, edge and monitoring bill by the hour, so they come last.
 - **Secrets without passwords first.** Workload Identity was set up before the app, so no credential was ever copied into a manifest.
+
+<!-- docs-nav:start -->
+**[← Previous: Deploy, redeploy and destroy](deploy.md) | [Docs index](README.md) | [Next: Implementation log →](implementation-log.md)**
+<!-- docs-nav:end -->

@@ -1,5 +1,9 @@
 # Troubleshooting
 
+<!-- docs-nav:start -->
+**[← Previous: Implementation log](implementation-log.md) | [Docs index](README.md) | [Next: Cost and teardown →](cost-and-teardown.md)**
+<!-- docs-nav:end -->
+
 This article lists problems met while building this environment and how to resolve them. For the full story of each, see the [Implementation log](implementation-log.md#4-problems-and-fixes). The commands for the manual recoveries are in [Manual steps](manual-steps.md).
 
 ## 1. Read the deployment error
@@ -104,3 +108,6 @@ terraform state show <address>
 | A browser test suite hangs for tens of minutes in the container | Seen once (41 minutes, three tests passed, then nothing); not reproduced in five later runs, which each took 16 s. The cause is unknown | The runner stops a run after `TEST_TIMEOUT` seconds (default 900) and removes the container. Re-run it |
 | `docker push` to the registry is refused after private endpoints are on | The registry firewall admits only `allowed_ip_ranges` | Push from the allowed IP; the GitHub-hosted image workflow cannot reach it |
 
+<!-- docs-nav:start -->
+**[← Previous: Implementation log](implementation-log.md) | [Docs index](README.md) | [Next: Cost and teardown →](cost-and-teardown.md)**
+<!-- docs-nav:end -->

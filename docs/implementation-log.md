@@ -1,6 +1,10 @@
 # Implementation log
 
-This log records how the environment was built on 27 November 2026, what failed, and why each decision was made.
+<!-- docs-nav:start -->
+**[← Previous: Roadmap and status](roadmap.md) | [Docs index](README.md) | [Next: Troubleshooting →](troubleshooting.md)**
+<!-- docs-nav:end -->
+
+This log records how the environment was built on 27/11/2026, what failed, and why each decision was made.
 
 ## 1. Goal
 
@@ -60,7 +64,7 @@ An earlier VM in Southeast Asia could not use `Standard_B2s`. Capacity is limite
 
 `az mysql flexible-server list-skus ... --query ...` returned an empty result and looked like "MySQL is not available". The query path was wrong: the MySQL CLI returns a different JSON shape from the PostgreSQL one. Running it without `--query` (`-o table`) showed the SKUs. Lesson: when a filtered command prints nothing, run it unfiltered before concluding anything.
 
-![MySQL SKU query returning null](evidence/Screenshot%202026-11-27%20152548.png)
+![MySQL SKU query returning null](evidence/04-mysql-sku-query-returning-null.png)
 *`az mysql flexible-server list-skus` with a query that printed `"Skus": null` for every edition. The query shape was wrong, not the region (see [implementation log 4.2](implementation-log.md#42-a-sku-check-printed-nothing)).*
 
 
@@ -82,10 +86,10 @@ See [explainer 05](explainers/05-state-locking-and-the-stuck-lease.md).
 
 The first `apply` failed with `Error: executing request: Put ... HTTP response was nil; connection may have been reset` while saving state. No `errored.tfstate` file was written. Re-applying the saved plan failed with "Saved plan is stale", because part of the state had been saved. The recovery was a fresh `terraform plan`, which listed only what was missing, and `apply` of that. A final `terraform plan` reported no changes. After the second reset the network was the suspect; keep the machine awake and on a steady connection during an apply.
 
-![Connection reset and stale plan](evidence/Screenshot%202026-11-27%20164846.png)
+![Connection reset and stale plan](evidence/15-connection-reset-and-stale-plan.png)
 *The first apply failing with `HTTP response was nil; connection may have been reset` while saving state, then `Saved plan is stale` when the same plan is applied again.*
 
-![Second apply of `plan2.tfplan`](evidence/Screenshot%202026-11-27%20164833.png)
+![Second apply of `plan2.tfplan`](evidence/14-second-apply-of-plan2-tfplan.png)
 *The second apply after the reset: 3 added, 1 changed, 0 destroyed. The three database passwords were created in Key Vault. Subscription IDs are blurred.*
 
 
@@ -93,7 +97,7 @@ The first `apply` failed with `Error: executing request: Put ... HTTP response w
 
 Adding a module made the local cache out of date. Terraform keeps state in Azure but providers and modules in the working directory, so `terraform init "-backend-config=backend.hcl"` is needed again after adding a module. See [explainer 09](explainers/09-state-vs-working-directory.md).
 
-![`Module not installed`](evidence/Screenshot%202026-11-27%20202044.png)
+![`Module not installed`](evidence/24-module-not-installed.png)
 *`terraform plan` failing with `Module not installed` for `workload_identity`; `terraform init` fixes it.*
 
 
@@ -105,13 +109,13 @@ Adding a module made the local cache out of date. Terraform keeps state in Azure
 
 A terminal wrapped long commands inside quotes, so the shell on the other end saw a broken command twice (a MariaDB check over `az vm run-command`, and the in-cluster network test). The fix was to put the logic in a script file (`scripts/check-mariadb.sh`, `scripts/nettest.sh`) and send the file.
 
-![No changes, then an inline-script error](evidence/Screenshot%202026-11-27%20164822.png)
+![No changes, then an inline-script error](evidence/13-no-changes-then-an-inline-script-error.png)
 *`terraform plan` reporting no changes, then an inline `az vm run-command invoke` failing with `Unterminated quoted string`.*
 
-![MariaDB check](evidence/Screenshot%202026-11-27%20193448.png)
+![MariaDB check](evidence/18-mariadb-check.png)
 *`scripts/check-mariadb.sh` run through `az vm run-command`: MariaDB 10.11.14 active and listening on 3306, the `booking` database present, and the app user limited to host `10.20.%`. The password hash is blurred.*
 
-![In-cluster network test](evidence/Screenshot%202026-11-27%20194231.png)
+![In-cluster network test](evidence/19-in-cluster-network-test.png)
 *`scripts/nettest.sh` run in a pod: each database name resolves to a private address and the connection succeeds (5432 for PostgreSQL, 3306 for both MySQL and MariaDB).*
 
 
@@ -147,10 +151,10 @@ Azure MySQL requires TLS, and the app's connections sent no SSL option. The fix 
 
 The pin map on the report form used a CARTO basemap that now needs an API key. Every other map in the app already used OpenStreetMap tiles; this one was switched to match. Not an Azure issue.
 
-![Map tiles needing an API key](evidence/Screenshot%202026-11-27%20212351.png)
+![Map tiles needing an API key](evidence/42-map-tiles-needing-an-api-key.png)
 *The report form's pin map showing `API KEY REQUIRED` tiles from a third-party provider, before the switch to OpenStreetMap.*
 
-![Map and photos](evidence/Screenshot%202026-11-27%20212248.png)
+![Map and photos](evidence/41-map-and-photos.png)
 *The report details with the OpenStreetMap map and the two photos.*
 
 
@@ -158,7 +162,7 @@ The pin map on the report form used a CARTO basemap that now needs an API key. E
 
 Browsing to the Azure name right after writing the Terraform gave `DNS_PROBE_FINISHED_NXDOMAIN`. The name only exists once Azure has built the load balancer, and nothing had been applied yet: no `platform.terraform.tfstate` in the state account, no `shelter-public` Service. Applying `envs/platform` created it within seconds, and it resolved straight away.
 
-![`NXDOMAIN` before the platform apply](evidence/Screenshot%202026-11-27%20214427.png)
+![`NXDOMAIN` before the platform apply](evidence/46-nxdomain-before-the-platform-apply.png)
 *The browser showing `DNS_PROBE_FINISHED_NXDOMAIN` for the Azure name before `envs/platform` had been applied.*
 
 
@@ -178,14 +182,14 @@ The `envs/dev` destroy removed the cluster, databases, VM, registry, Key Vault a
 
 The ToyyibPay sandbox key and category were added to Key Vault after the pods were already running. The Key Vault CSI driver mounts and syncs secrets when a pod starts, so the running pods kept the old environment. `kubectl rollout restart deploy/shelter deploy/shelter-scheduler -n shelter` started new pods that mounted the new values.
 
-![Restart after adding secrets](evidence/Screenshot%202026-11-27%20232529.png)
+![Restart after adding secrets](evidence/50-restart-after-adding-secrets.png)
 *`kubectl rollout restart` of both Deployments after the ToyyibPay secrets were added, with the new pods coming up.*
 
 ## 5. What was not tried
 
 A rebuild from scratch after the destroy (the destroy itself worked, and is recorded above), backup and restore, any failure of a database or the node, and the app's automated test suite.
 
-## 7. The second build: the added layers, deployed and tested (30 November 2026)
+## 6. The second build: the added layers, deployed and tested (30/11/2026)
 
 The environment was rebuilt with the layers written after the first build: the Application Gateway WAF, monitoring, backup, the egress firewall, policy and Defender, and GitHub Actions. Then every claim was turned into a test ([Testing](testing.md)): 70 tests, with the output of each saved as evidence.
 
@@ -203,9 +207,9 @@ The environment was rebuilt with the layers written after the first build: the A
 | 10 | A final run of every test against the final environment: 70 of 70 pass. |
 | 11 | Teardown in the usual order: platform (4), dev (91), bootstrap (10). A check from Azure's side found one orphan, `AzureBackupRG_malaysiawest_1`, which needed its snapshot's open access ended through the REST API before it could be deleted. Only Azure's `NetworkWatcherRG` remains. The commands for the manual steps are in [Manual steps](manual-steps.md). |
 
-The nine findings, and the bugs in the tests, are in [Testing](testing.md#what-testing-found).
+The nine findings, and the bugs in the tests, are in [Testing](testing.md#4-what-testing-found).
 
-## 8. The third build: the remaining items (30 November 2026)
+## 7. The third build: the remaining items (30/11/2026)
 
 Built to close what the second build left open: private endpoints, the nightly reconciliation job, failure and load tests, a full restore, and the app's own tests. 89 tests were recorded in all ([Testing](testing.md)).
 
@@ -220,32 +224,35 @@ Built to close what the second build left open: private endpoints, the nightly r
 | 7 | Full restore from a recovery point: the VM booted from the restored disk with the backed-up data and without what was written later (B6). A deallocated VM still counts against the vCPU quota here, so the restore swaps the OS disk instead of creating a second VM. |
 | 8 | Teardown: platform (4), dev (105), bootstrap (10), then the Azure Backup resource group, whose open snapshot access had to be ended first. A check from Azure's side found only `NetworkWatcherRG`, no public IPs and none of our vaults. |
 
-## 6. Evidence by step
+## 8. Evidence by step
 
 Screenshots taken while building, in the order they were made. All of them are listed, with captions, in the [evidence index](evidence/README.md).
 
 ### Workload Identity and Key Vault CSI (timeline step 7)
 
-![Apply complete](evidence/Screenshot%202026-11-27%20202609.png)
+![Apply complete](evidence/26-apply-complete.png)
 *That apply finished: 5 added, 3 changed, 0 destroyed, with the `parent_id` deprecation warning. Subscription IDs are blurred.*
 
-![Key Vault CSI pods](evidence/Screenshot%202026-11-27%20202802.png)
+![Key Vault CSI pods](evidence/27-key-vault-csi-pods.png)
 *The Key Vault CSI driver and Azure provider pods running in `kube-system`.*
 
-![Plan after the change](evidence/Screenshot%202026-11-27%20203125.png)
+![Plan after the change](evidence/29-plan-after-the-change.png)
 *`terraform plan` after the apply: "No changes". Resource IDs are blurred.*
 
 ### The app running (timeline steps 11 to 14)
 
-![Application healthy, 5/5 databases](evidence/Screenshot%202026-11-27%20204351.png)
+![Application healthy, 5/5 databases](evidence/31-application-healthy-5-5-databases.png)
 *`kubectl get applications` showing `shelter` Synced and Healthy, and `php artisan db:check-connections` reporting 5/5 databases online.*
 
-![Fresh migration job](evidence/Screenshot%202026-11-27%20204732.png)
+![Fresh migration job](evidence/32-fresh-migration-job.png)
 *The one-off `db-fresh-all` job dropping tables in all five databases and running the migrations.*
 
-![Landing page](evidence/Screenshot%202026-11-27%20211939.png)
+![Landing page](evidence/38-landing-page.png)
 *The app's landing page through a port-forward on `localhost:8081`.*
 
-![Report with photos](evidence/Screenshot%202026-11-27%20212050.png)
+![Report with photos](evidence/39-report-with-photos.png)
 *The admin view of report #40 with its two photos, served from Blob Storage through `/media`. The reporter's email is blurred.*
 
+<!-- docs-nav:start -->
+**[← Previous: Roadmap and status](roadmap.md) | [Docs index](README.md) | [Next: Troubleshooting →](troubleshooting.md)**
+<!-- docs-nav:end -->

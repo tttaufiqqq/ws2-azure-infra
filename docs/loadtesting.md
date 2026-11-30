@@ -1,15 +1,19 @@
 # Load and zero-downtime testing with k6
 
+<!-- docs-nav:start -->
+**[← Previous: Testing](testing.md) | [Docs index](README.md) | [Next: Manual steps →](manual-steps.md)**
+<!-- docs-nav:end -->
+
 This article describes the load test built on real user journeys, the failure injection that runs alongside it, and the Log Analytics queries that show what the cluster did. **It is written but has not been run against a cluster.** The environment was destroyed before it was written. What was checked and what was not is listed at the end; read that first if you want to rely on any of it.
 
-## What it is for
+## 1. What it is for
 
 The tests in [Testing](testing.md) (L1 to L4, R1 to R5) used one kind of request or one failure at a time. This adds two things they could not show:
 
 1. **Journeys.** People reporting a stray animal, caretakers working the rescue queue, and the public booking a visit to adopt, all at once and at a steady rate, because that is what real traffic is.
 2. **Failures during load.** Whether a user notices when a pod dies or a deploy happens, measured as requests that failed in that moment, not as "the pod came back".
 
-## Files
+## 2. Files
 
 | File | What it does |
 |---|---|
@@ -19,7 +23,7 @@ The tests in [Testing](testing.md) (L1 to L4, R1 to R5) used one kind of request
 | `scripts/loadtest/accounts.example.json` | The shape of `accounts.json`, which holds test logins and is not committed. |
 | `scripts/loadtest/small.jpg` | A 948-byte image, loaded once by k6 and shared, so uploads do not measure your own bandwidth. |
 
-## The journeys
+## 3. The journeys
 
 | Scenario | Steps (routes read from `routes/` in the app) |
 |---|---|
@@ -30,7 +34,7 @@ The tests in [Testing](testing.md) (L1 to L4, R1 to R5) used one kind of request
 
 Each journey logs in, so the session lives in the database (see the manifests: `SESSION_DRIVER: database`). With two web pods that is required; with files a user would be logged out when the next request reached the other pod.
 
-## Failures injected
+## 4. Failures injected
 
 `chaos.ps1` runs these in order, with a quiet gap after each:
 
@@ -44,7 +48,7 @@ Each journey logs in, so the session lives in the database (see the manifests: `
 
 Two limits are built into this cluster and no setting removes them: one node, so a node failure is an outage (R2 measured 285 s), and the gateway needs a few seconds to notice a dead pod, so a hard kill can lose a few requests. The 1% allowance for R6 and R6b says that openly instead of promising zero.
 
-## Not exercised on purpose
+## 5. Not exercised on purpose
 
 | What | Why | Done instead |
 |---|---|---|
@@ -52,11 +56,11 @@ Two limits are built into this cluster and no setting removes them: one node, so
 | Large uploads | They would measure your uplink. | One 948-byte image, shared. |
 | Caretaker writes and the admin's assignment step | The request bodies of `update-status` and `assign-caretaker` were not read. | Reads only. |
 
-## Data the test leaves behind
+## 6. Data the test leaves behind
 
 Reports contain `K6 LOAD TEST ROAD` and `created by k6, safe to purge`; visit lists belong to the test accounts. **No purge command exists yet.** One has to be written in the app, with a dry run by default, a refusal outside the test environment, and deletes in an order that creates no orphans across the five databases. Afterwards run `php artisan db:audit-orphans`: it should pass, and if it fails the test found a real problem.
 
-## Running it
+## 7. Running it
 
 ```powershell
 # 1. Create the test accounts (a reporter, a caretaker, an adopter) and copy
@@ -72,7 +76,7 @@ k6 run -e BASE_URL=https://ws2-shelter-<suffix>.malaysiawest.cloudapp.azure.com 
 python scripts\loadtest\analyse.py scripts\loadtest\run.json scripts\loadtest\events.tsv
 ```
 
-## Viewing it in Log Analytics
+## 8. Viewing it in Log Analytics
 
 k6 has no output to Log Analytics. The cluster's side is already there; line it up with the k6 timeline by time. These use the tables the existing monitoring tests (M3, M4) read. **They have not been run.**
 
@@ -113,7 +117,7 @@ Perf
 
 Show them in one workbook with the k6 failure windows noted beside them, and put a screenshot in the evidence folder: that is the visual evidence the monitoring tests lack.
 
-## What was checked and what was not
+## 9. What was checked and what was not
 
 | Checked | How |
 |---|---|
@@ -128,3 +132,7 @@ Show them in one workbook with the k6 failure windows noted beside them, and put
 | The manifests it depends on (2 replicas, rolling update, database sessions, the PodDisruptionBudget) | Not applied anywhere; see `apps/shelter/` in the manifests repository. |
 | The Log Analytics queries | Not run. Field names such as `httpStatus_d` and `timeTaken_d` come from the gateway log schema, not from a result. |
 | Seeding and purging test data | Neither exists yet. |
+
+<!-- docs-nav:start -->
+**[← Previous: Testing](testing.md) | [Docs index](README.md) | [Next: Manual steps →](manual-steps.md)**
+<!-- docs-nav:end -->

@@ -58,7 +58,7 @@ az aks get-credentials -g rg-ws2-dev-myw-platform -n <aks name from outputs>
 
 The AKS name is in `terraform output aks_name`. This writes `C:\Users\taufi\.kube\config`.
 
-![Cluster credentials](../evidence/Screenshot%202026-11-27%20164859.png)
+![Cluster credentials](../evidence/16-cluster-credentials.png)
 *`az aks get-credentials` merging the new cluster into the kubeconfig.*
 
 
@@ -78,7 +78,7 @@ kubectl version --client
 helm version
 ```
 
-![kubectl and helm in WSL](../evidence/Screenshot%202026-11-27%20193437.png)
+![kubectl and helm in WSL](../evidence/17-kubectl-and-helm-in-wsl.png)
 *Installing kubectl and helm in WSL, then `kubectl get nodes` showing the one node `Ready` on v1.36.5.*
 
 
@@ -121,4 +121,4 @@ Then check the portal for leftovers: the AKS-managed `MC_*` resource group shoul
 
 ## Watching the budget
 
-The credit expires 2 December 2026 and the subscription pauses services when it runs out. Create a budget alert in Cost Management before the first apply, and do not click "Upgrade to pay-as-you-go" unless you mean to.
+The credit expires 02/12/2026 and the subscription pauses services when it runs out. Create a budget alert in Cost Management before the first apply, and do not click "Upgrade to pay-as-you-go" unless you mean to.

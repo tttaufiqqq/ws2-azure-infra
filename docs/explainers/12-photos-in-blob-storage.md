@@ -31,7 +31,7 @@ Verified after apply: the photos account has shared keys disabled, anonymous acc
 | How browsers see photos | Direct Cloudinary URLs | The app streams each image from `/media/{path}` |
 | Credentials | Cloudinary URL with API key and secret | None. The pod's Workload Identity is the only thing Azure checks |
 
-![Storage apply](../evidence/Screenshot%202026-11-27%20211101.png)
+![Storage apply](../evidence/33-storage-apply.png)
 *Apply of the storage module for the photos: 4 added, 1 changed, 0 destroyed, including the role assignment on the container. Resource IDs are blurred.*
 
 
@@ -47,13 +47,13 @@ pod (service account shelter/shelter-app)
 
 No account key exists: `shared_access_key_enabled = false` on the storage account, and the only identities with a role are the app (read, write, delete) and you (read, to check uploads). Anonymous access is off (`allow_nested_items_to_be_public = false`), and the storage firewall admits only the AKS subnet (through a service endpoint) and your IP.
 
-![Pod environment before](../evidence/Screenshot%202026-11-27%20211504.png)
+![Pod environment before](../evidence/34-pod-environment-before.png)
 *The running pod's environment before the change: only `APP_ENV` and `IMAGES_DISK`, with no Azure variables.*
 
-![Rollout](../evidence/Screenshot%202026-11-27%20211509.png)
+![Rollout](../evidence/35-rollout.png)
 *Argo CD refreshed and the pods rolling over to the new Deployment.*
 
-![Pod environment after](../evidence/Screenshot%202026-11-27%20211521.png)
+![Pod environment after](../evidence/36-pod-environment-after.png)
 *After the rollout the pod has the Workload Identity variables and `IMAGES_DISK=images`. The client and tenant IDs are blurred.*
 
 
@@ -69,7 +69,7 @@ The container is private, so a browser cannot fetch a blob directly. The options
 
 The `/media` route skips the whole `web` middleware group. That stack checks the status of all five databases and starts a session, which would run once per image on a page with many photos. It returns `Cache-Control: public, max-age=86400`, and only serves paths in the folders the app writes to (`animal_images`, `animals`, `reports`) with an image extension. Anything else is a 404.
 
-![The `/media` route](../evidence/Screenshot%202026-11-27%20214606.png)
+![The `/media` route](../evidence/47-the-media-route.png)
 *`curl -I` on `/media`: 404 for an empty path, 200 with `image/jpeg` and cache headers for `animal_images/cat1.jpg`, then `az storage blob list` over the container.*
 
 
@@ -89,22 +89,22 @@ Checked in a container without any database or Azure: storing a file, its URL, s
 
 **Not verified:** a real read or write against Azure, and the updated test suite (it needs real databases). Both come after the storage account is applied and the new image is running.
 
-![Blob write, read, delete](../evidence/Screenshot%202026-11-27%20211625.png)
+![Blob write, read, delete](../evidence/37-blob-write-read-delete.png)
 *`Storage::disk("images")` put, get and delete from `php artisan tinker` in the pod, printing `ok` and `deleted`.*
 
-![Report with photos](../evidence/Screenshot%202026-11-27%20212050.png)
+![Report with photos](../evidence/39-report-with-photos.png)
 *The admin view of report #40 with its two photos, served from Blob Storage through `/media`. The reporter's email is blurred.*
 
-![Photo in the lightbox](../evidence/Screenshot%202026-11-27%20212242.png)
+![Photo in the lightbox](../evidence/40-photo-in-the-lightbox.png)
 *One of the report's photos opened full size.*
 
-![Report submitted](../evidence/Screenshot%202026-11-27%20212426.png)
+![Report submitted](../evidence/43-report-submitted.png)
 *A report submitted through the form: "Report submitted successfully!"*
 
-![My Reports list](../evidence/Screenshot%202026-11-27%20212456.png)
+![My Reports list](../evidence/44-my-reports-list.png)
 **My Reports* listing the new report #201 with an image thumbnail.*
 
-![Uploaded photo](../evidence/Screenshot%202026-11-27%20212501.png)
+![Uploaded photo](../evidence/45-uploaded-photo.png)
 *The photo uploaded through the form, opened from report #201 and served by the app.*
 
 

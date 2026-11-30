@@ -39,7 +39,7 @@ The other engines are not affected:
 
 ## Decision: option B
 
-Chosen on 27 Nov 2026. The server keeps `require_secure_transport = ON` (no Terraform change), and the app now asks for TLS.
+Chosen on 27/11/2026. The server keeps `require_secure_transport = ON` (no Terraform change), and the app now asks for TLS.
 
 **What changed in the app repo** (`config/database.php`, uncommitted, 5 lines added and 3 removed): the `reporting`, `shelter` and `animals` connections read an optional CA path from `DB1_SSL_CA`, `DB2_SSL_CA` and `DB3_SSL_CA`:
 

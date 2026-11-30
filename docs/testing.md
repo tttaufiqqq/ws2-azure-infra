@@ -1,11 +1,15 @@
 # Testing
 
-This article lists every test run against the deployed environment, what each one proves and how it came out. **88 of 89 passed, 1 failed, 0 skipped.** They ran on 30 November 2026 against the real subscription, and the environment was destroyed afterwards (see [Cost and teardown](cost-and-teardown.md)).
+<!-- docs-nav:start -->
+**[← Previous: Cost and teardown](cost-and-teardown.md) | [Docs index](README.md) | [Next: Load and zero-downtime testing →](loadtesting.md)**
+<!-- docs-nav:end -->
+
+This article lists every test run against the deployed environment, what each one proves and how it came out. **88 of 89 passed, 1 failed, 0 skipped.** They ran on 30/11/2026 against the real subscription, and the environment was destroyed afterwards (see [Cost and teardown](cost-and-teardown.md)).
 
 > [!NOTE]
 > The evidence for each test is the saved output of the command itself, in [`docs/evidence/tests`](evidence/tests/README.md). Personal values (subscription and tenant IDs, the admin IP, e-mail addresses) were redacted automatically when the output was saved. A passing test only means the check I wrote passed; the list of things not tested is at the end.
 
-## How to run them
+## 1. How to run them
 
 ```powershell
 .\scripts\tests\run-tests.ps1                      # everything that can run
@@ -16,7 +20,7 @@ python scripts/tests/make-report.py                     # rebuild this article f
 
 The runner needs `az` (signed in), `terraform` and `curl.exe` in Windows, and `kubectl`, `openssl` and `python3` in WSL. The environment must be deployed first ([Deploy](deploy.md)). The `firewall` group runs only after `enable_firewall = true`.
 
-## Results at a glance
+## 2. Results at a glance
 
 ![Overview of all test results](evidence/tests/results-overview.png)
 
@@ -41,9 +45,9 @@ The runner needs `az` (signed in), `terraform` and `curl.exe` in Windows, and `k
 | Load | 4 | 4 | 0 | 0 |
 | The application's own test suite | 2 | 1 | 1 | 0 |
 
-## The tests
+## 3. The tests
 
-### Static checks
+### 3.1 Static checks
 
 The code is well-formed before anything is deployed.
 
@@ -54,7 +58,7 @@ The code is well-formed before anything is deployed.
 | [S3](evidence/tests/S3.txt) | GitHub workflow files are valid YAML with the expected jobs | pass |  |
 | [S4](evidence/tests/S4.txt) | No secret value appears in the files git tracks (infra repo and manifests repo) | pass |  |
 
-### Deployment and idempotency
+### 3.2 Deployment and idempotency
 
 What Terraform built is what the code describes, and a second plan changes nothing.
 
@@ -65,7 +69,7 @@ What Terraform built is what the code describes, and a second plan changes nothi
 | [D3](evidence/tests/D3.txt) | Every resource in the project resource groups reports Succeeded | pass |  |
 | [D4](evidence/tests/D4.txt) | The expected kinds of resource exist | pass |  |
 
-### Network and data
+### 3.3 Network and data
 
 Databases are private, reachable from the app, and keep their TLS rule and stored logic.
 
@@ -78,7 +82,7 @@ Databases are private, reachable from the app, and keep their TLS rule and store
 | [N5](evidence/tests/N5.txt) | Migration and seeding run to completion on all five databases (the one-off job, run now) | pass |  |
 | [N6](evidence/tests/N6.txt) | MariaDB kept its stored procedures and triggers after migration | pass |  |
 
-### Secrets and identity
+### 3.4 Secrets and identity
 
 No stored credential anywhere: pods, storage and the registry are reached by identity and role.
 
@@ -91,7 +95,7 @@ No stored credential anywhere: pods, storage and the registry are reached by ide
 | [K5](evidence/tests/K5.txt) | Photos: the pod can write, read and delete a blob with its identity; anonymous access is refused | pass |  |
 | [K6](evidence/tests/K6.txt) | Registry: admin user off; the cluster pulls with a role, not a password | pass |  |
 
-### Edge: HTTPS and WAF
+### 3.5 Edge: HTTPS and WAF
 
 TLS, the redirect, the WAF rules, and that real users are not blocked.
 
@@ -108,7 +112,7 @@ TLS, the redirect, the WAF rules, and that real users are not blocked.
 | [E9](evidence/tests/E9.txt) | Only the allow-listed client IP can reach the site (rule configuration) | pass |  |
 | [E10](evidence/tests/E10.txt) | WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex) | pass |  |
 
-### GitOps
+### 3.6 GitOps
 
 Argo CD deploys the app from the manifests repository and puts it back when it is changed by hand.
 
@@ -118,7 +122,7 @@ Argo CD deploys the app from the manifests repository and puts it back when it i
 | [G2](evidence/tests/G2.txt) | Self-heal: scaling the app to zero by hand is reverted by Argo CD, and the site comes back | pass |  |
 | [G3](evidence/tests/G3.txt) | The manifests Argo CD deploys come from the public repo, at the pushed revision | pass |  |
 
-### The application
+### 3.7 The application
 
 The app answers and serves its photos through the new storage design.
 
@@ -130,7 +134,7 @@ The app answers and serves its photos through the new storage design.
 | [A4](evidence/tests/A4.txt) | The scheduler pod is running and the app has no restarts | pass |  |
 | [A5](evidence/tests/A5.txt) | Sessions keep working over HTTPS: the login page sets a Secure-capable session cookie | pass |  |
 
-### Capacity
+### 3.8 Capacity
 
 The single small node has room to run what it is meant to run.
 
@@ -139,7 +143,7 @@ The single small node has room to run what it is meant to run.
 | [X1](evidence/tests/X1.txt) | Capacity: the node can still schedule a pod that asks for 128 Mi of memory | pass |  |
 | [X2](evidence/tests/X2.txt) | Capacity: actual memory use leaves headroom (node under 85%) | pass |  |
 
-### Monitoring
+### 3.9 Monitoring
 
 Logs and metrics actually arrive in Log Analytics.
 
@@ -153,7 +157,7 @@ Logs and metrics actually arrive in Log Analytics.
 | [M6](evidence/tests/M6.txt) | Key Vault audit events reach Log Analytics | pass |  |
 | [M7](evidence/tests/M7.txt) | Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications | pass |  |
 
-### Backup and restore
+### 3.10 Backup and restore
 
 The MariaDB VM, the only database without a managed backup, can be recovered.
 
@@ -166,7 +170,7 @@ The MariaDB VM, the only database without a managed backup, can be recovered.
 | [B5](evidence/tests/B5.txt) | Restore drill: the Azure Backup recovery point restores to managed disks | pass | data and OS disk restored; the generated VM template could not be validated because another VM would exceed the 4 vCPU quota (expected here) |
 | [B6](evidence/tests/B6.txt) | Full restore: the VM boots from a disk restored from the Azure Backup recovery point, with the backed-up data and without what was written after the backup | pass | restored from the recovery point: 6 24 11 (tables routines triggers) as at backup time, and the marker written afterwards is gone |
 
-### Hardening
+### 3.11 Hardening
 
 Azure Policy rules are in force.
 
@@ -176,7 +180,7 @@ Azure Policy rules are in force.
 | [H2](evidence/tests/H2.txt) | Azure Policy blocks creating a resource outside Malaysia West | pass |  |
 | [H3](evidence/tests/H3.txt) | Microsoft Defender for Cloud: the Containers, Key Vault and Servers plans are on (the free trial accepts them) | pass |  |
 
-### CI with OIDC
+### 3.12 CI with OIDC
 
 GitHub Actions signs in without a stored secret, with the least privilege that works.
 
@@ -187,7 +191,7 @@ GitHub Actions signs in without a stored secret, with the least privilege that w
 | [C3](evidence/tests/C3.txt) | The CI identity can read and plan but not change anything: no Contributor or Owner | pass |  |
 | [C4](evidence/tests/C4.txt) | The federated credentials trust only this repository (immutable subject: main branch and pull requests) | pass |  |
 
-### Egress firewall
+### 3.13 Egress firewall
 
 Outbound traffic from the cluster is limited to a list of names.
 
@@ -205,7 +209,7 @@ Outbound traffic from the cluster is limited to a list of names.
 | [F6](evidence/tests/F6.txt) | Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled | pass |  |
 | [F7](evidence/tests/F7.txt) | The firewall log records the denied requests from test F4 | pass |  |
 
-### Private endpoints
+### 3.14 Private endpoints
 
 Key Vault, Storage and the registry are reached over private addresses, and only that path is left open to the cluster.
 
@@ -217,7 +221,7 @@ Key Vault, Storage and the registry are reached over private addresses, and only
 | [P4](evidence/tests/P4.txt) | Key Vault and Storage no longer admit the AKS subnet, yet the app still reads secrets after a restart (so it uses the private path) | pass |  |
 | [P5](evidence/tests/P5.txt) | Registry: Premium, firewall default-deny, and the cluster still pulls from it (forced pull, no cache) | pass |  |
 
-### Nightly audit (reconciliation)
+### 3.15 Nightly audit (reconciliation)
 
 The check for broken references between the five databases runs on the cluster, and fails when one is found.
 
@@ -226,7 +230,7 @@ The check for broken references between the five databases runs on the cluster, 
 | [J1](evidence/tests/J1.txt) | The nightly audit job runs on the cluster and finds no orphans in a consistent database | pass |  |
 | [J2](evidence/tests/J2.txt) | The same job FAILS when a cross-database reference is broken (an orphan is planted, then removed) | pass |  |
 
-### Resilience
+### 3.16 Resilience
 
 What happens when a pod, the node, a database server or the MariaDB VM goes down, and how long recovery takes.
 
@@ -238,7 +242,7 @@ What happens when a pod, the node, a database server or the MariaDB VM goes down
 | [R4](evidence/tests/R4.txt) | Stopping the managed PostgreSQL server (the users database): the app degrades without crashing, and recovers when it starts again | pass | degraded to 4/5 with the site still answering and no pod restarts, then fully recovered; stop-to-recovered 279 s |
 | [R5](evidence/tests/R5.txt) | Restarting the MariaDB VM: MariaDB starts by itself and the data is intact | pass | MariaDB started by itself; tables and routines unchanged (6 and 24); restart-to-recovered 44 s |
 
-### Load
+### 3.17 Load
 
 Behaviour through the gateway and WAF under concurrent requests.
 
@@ -249,7 +253,7 @@ Behaviour through the gateway and WAF under concurrent requests.
 | [L3](evidence/tests/L3.txt) | Load (saturation: 60 concurrent users for 30 seconds, it must queue and not fail): errors under 1 %, 95th percentile under 8 s, healthy afterwards | pass | 991 requests, 31.1/s, p50 1865 ms, p95 2685 ms, errors 0 % (keep-alive (one connection per worker)) |
 | [L4](evidence/tests/L4.txt) | Load (worst case: 30 users, a new TLS connection for every request): errors under 2 %, 95th percentile under 5 s, healthy afterwards | pass | 963 requests, 23.1/s, p50 936 ms, p95 1476 ms, errors 0.21 % (new TLS connection per request) |
 
-### The application's own test suite
+### 3.18 The application's own test suite
 
 The app's 343 tests, run against throwaway PostgreSQL, MySQL and MariaDB containers.
 
@@ -258,7 +262,7 @@ The app's 343 tests, run against throwaway PostgreSQL, MySQL and MariaDB contain
 | [T1](evidence/tests/T1.txt) | The app's own test suite, without the browser tests (Unit, Feature, Procedures) passes on throwaway databases | pass | 377 tests passed |
 | [T2](evidence/tests/T2.txt) | The app's 7 browser tests (headless Chromium) pass on throwaway databases | **FAIL** |  |
 
-## What testing found
+## 4. What testing found
 
 Everything below was found by running the tests against the real environment, not by reading the code. Each one was fixed and the test that exposed it now passes, except where stated.
 
@@ -286,7 +290,7 @@ Everything below was found by running the tests against the real environment, no
 | 15 | B6 | A deallocated VM still counts against the vCPU quota in this subscription (checked for ten minutes), so a second VM could not be created for the restore test. | The restore test swaps the failed VM's OS disk for the disk restored from the recovery point instead. |
 | 16 | Reviewing my own tests | Two tests could pass without measuring anything: a load test compared a missing error rate (`$null -lt 2` is true in PowerShell), and an earlier restore test matched the word "Completed" inside "CompletedWithWarnings". | A run with no measurement now fails. Both were caught before the results were relied on. |
 
-### Bugs in the tests themselves
+### 4.1 Bugs in the tests themselves
 
 Many of the early failures were mistakes in the tests, not in the infrastructure. They are listed because a test that fails for the wrong reason, or passes for the wrong reason, is worse than no test:
 
@@ -304,11 +308,11 @@ Many of the early failures were mistakes in the tests, not in the infrastructure
 - An empty string passed as a command-line argument made Python's argument parser reject the whole call.
 - An inline SQL script with nested quotes arrived at MariaDB as `"`.
 
-### Trade-off: Container Insights on a single small node
+### 4.2 Trade-off: Container Insights on a single small node
 
 Container Insights works (M2 and M3 pass), and it is the part of the platform that costs the most memory: about 860 Mi reserved out of 2.78 Gi, on a node that also runs Argo CD, the app and the system pods. On this node the choice is between container-level logs and room for a second app replica or a larger job. The code keeps it on, with the Argo CD requests trimmed to make room, and `enable_container_insights` is a single switch.
 
-### Screenshots
+### 4.3 Screenshots
 
 ![The app over HTTPS through the gateway (headless Edge, certificate warning ignored).](evidence/tests/site-home-https.png)
 *The app over HTTPS through the gateway (headless Edge, certificate warning ignored).*
@@ -319,7 +323,7 @@ Container Insights works (M2 and M3 pass), and it is the part of the platform th
 ![The login page in a browser session that already holds Laravel's cookies. This request was blocked before the exclusion in finding 5.](evidence/tests/site-login-after-fix.png)
 *The login page in a browser session that already holds Laravel's cookies. This request was blocked before the exclusion in finding 5.*
 
-## What was not tested
+## 5. What was not tested
 
 | Not tested | Why |
 |---|---|
@@ -332,3 +336,7 @@ Container Insights works (M2 and M3 pass), and it is the part of the platform th
 | More than one replica, or any high availability | One node and one pod: CPU is the limit, and the quota allows no second node. Recovery after a failure was tested (R1 to R5); redundancy was not. |
 | A certificate that browsers trust | The certificate is self-issued ([ADR 0007](adr/0007-application-gateway-waf_v2-for-https.md)); E4 checks that it is what the docs say it is. A trusted one needs a domain of your own. |
 | The app's nightly `db:backup` in the scheduler pod | It fails every night at 02:00 UTC (no dump tools in the image). It is documented in `scheduler.yaml` and replaced here by the audit CronJob; turning it off is an app change. |
+
+<!-- docs-nav:start -->
+**[← Previous: Cost and teardown](cost-and-teardown.md) | [Docs index](README.md) | [Next: Load and zero-downtime testing →](loadtesting.md)**
+<!-- docs-nav:end -->

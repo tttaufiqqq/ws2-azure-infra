@@ -48,7 +48,7 @@ http://ws2-shelter-gi5l.malaysiawest.cloudapp.azure.com
 - **It is in Terraform, not in the manifests repo.** The manifests repo is public, and an IP address is not something to publish.
 - Turn it off with `enable_public_endpoint = false` in `envs/platform/terraform.tfvars`.
 
-![`NXDOMAIN` before the platform apply](../evidence/Screenshot%202026-11-27%20214427.png)
+![`NXDOMAIN` before the platform apply](../evidence/46-nxdomain-before-the-platform-apply.png)
 *The browser showing `DNS_PROBE_FINISHED_NXDOMAIN` for the Azure name before `envs/platform` had been applied.*
 
 
@@ -65,10 +65,10 @@ A certificate needs either an ingress controller plus cert-manager (extra pods o
 
 Not checked: access from a different network (the request would simply time out), which follows from the rule above.
 
-![Platform apply](../evidence/Screenshot%202026-11-27%20215425.png)
+![Platform apply](../evidence/49-platform-apply.png)
 *`terraform apply` in `envs/platform`: 2 added, 1 changed, 0 destroyed, and the outputs. The allowed address is blurred.*
 
-![The public address](../evidence/Screenshot%202026-11-27%20215338.png)
+![The public address](../evidence/48-the-public-address.png)
 *The app served at the public Azure address over HTTP ("Not secure"), from the owner's IP.*
 
 

@@ -8,7 +8,7 @@ Why Malaysia West and `Standard_B2als_v2`, and what fits in a free-trial subscri
 
 | Constraint | Value | Source |
 |---|---|---|
-| Credit | $133.55 remaining, expires **2 December 2026** | Portal screenshot, 27 Nov 2026 |
+| Credit | $133.55 remaining, expires **02/12/2026** | Portal screenshot, 27/11/2026 |
 | Regional vCPU quota | **4 total** per region | `az vm list-usage` |
 | Earlier failure | `Standard_B2s` gave `SkuNotAvailable` in Southeast Asia | `azure-private-link-dns` implementation log |
 
@@ -31,10 +31,10 @@ Why Malaysia West and `Standard_B2als_v2`, and what fits in a free-trial subscri
 - An AKS system node pool needs at least 2 vCPU and 4 GB, so this is also the smallest usable AKS node.
 - The smallest size in this family is 2 vCPU. There is no 1-vCPU option.
 
-![Malaysia West sizes](../evidence/Screenshot%202026-11-27%20152435.png)
+![Malaysia West sizes](../evidence/03-malaysia-west-sizes.png)
 *In Malaysia West the `Basv2` family has 4 vCPUs of quota, the PostgreSQL Burstable list includes `Standard_B1ms`, and the default AKS version is 1.36.*
 
-![MySQL SKU query returning null](../evidence/Screenshot%202026-11-27%20152548.png)
+![MySQL SKU query returning null](../evidence/04-mysql-sku-query-returning-null.png)
 *`az mysql flexible-server list-skus` with a query that printed `"Skus": null` for every edition. The query shape was wrong, not the region (see [implementation log 4.2](../implementation-log.md#42-a-sku-check-printed-nothing)).*
 
 

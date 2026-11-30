@@ -1,5 +1,9 @@
 # Cost and teardown
 
+<!-- docs-nav:start -->
+**[← Previous: Troubleshooting](troubleshooting.md) | [Docs index](README.md) | [Next: Testing →](testing.md)**
+<!-- docs-nav:end -->
+
 This article shows what drives the cost of this environment, how to keep it low, and how to tear it down.
 
 > [!NOTE]
@@ -41,10 +45,10 @@ Set these before creating anything:
 2. Create a budget on the subscription.
 3. Add alerts at 20%, 50% and 80% of the budget.
 
-On a free-trial subscription the credit is a hard limit: services pause when it runs out or on the expiry date (here, 2 December 2026). Do not click "Upgrade to pay-as-you-go" unless you mean to be billed.
+On a free-trial subscription the credit is a hard limit: services pause when it runs out or on the expiry date (here, 02/12/2026). Do not click "Upgrade to pay-as-you-go" unless you mean to be billed.
 
-![Free-trial credit](evidence/Screenshot%202026-11-27%20151359.png)
-*Azure portal home before the build: $133.55 of free-trial credit remaining, expiring 2 December 2026. The name in the greeting is blurred.*
+![Free-trial credit](evidence/01-free-trial-credit.png)
+*Azure portal home before the build: $133.55 of free-trial credit remaining, expiring 02/12/2026. The name in the greeting is blurred.*
 
 
 ## 4. Teardown
@@ -174,3 +178,7 @@ The NAT gateway, disks and storage still bill while stopped, and Flexible Server
 3. Group by **Resource group**, then by **Service name**.
 4. Filter on `ws2` to show only this project's resource groups.
 5. Data lags by 8 to 24 hours, so a deployment you just destroyed may not show its full cost yet.
+
+<!-- docs-nav:start -->
+**[← Previous: Troubleshooting](troubleshooting.md) | [Docs index](README.md) | [Next: Testing →](testing.md)**
+<!-- docs-nav:end -->

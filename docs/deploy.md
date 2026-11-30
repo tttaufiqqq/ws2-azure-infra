@@ -1,6 +1,10 @@
 # Deploy, redeploy and destroy
 
-This article shows how to deploy the infrastructure and the app, update the app, and delete everything. The commands are the ones used to build the environment on 27 November 2026.
+<!-- docs-nav:start -->
+**[← Previous: Docker images](docker.md) | [Docs index](README.md) | [Next: Roadmap and status →](roadmap.md)**
+<!-- docs-nav:end -->
+
+This article shows how to deploy the infrastructure and the app, update the app, and delete everything. The commands are the ones used to build the environment on 27/11/2026.
 
 ## 1. Which shell runs what
 
@@ -45,13 +49,13 @@ ssh-keygen -t ed25519 -C "ws2-azure-infra" -f $env:USERPROFILE\.ssh\id_ed25519_w
 Get-Content $env:USERPROFILE\.ssh\id_ed25519_ws2.pub    # ssh_public_key
 ```
 
-![Subscription check](evidence/Screenshot%202026-11-27%20154002.png)
+![Subscription check](evidence/05-subscription-check.png)
 *`az account show` confirming the "Azure Subscription Free Trial". The subscription ID is blurred.*
 
-![Public IP for `admin_ip`](evidence/Screenshot%202026-11-27%20154203.png)
+![Public IP for `admin_ip`](evidence/06-public-ip-for-admin-ip.png)
 *`curl.exe -s https://checkip.amazonaws.com` printing the address used for `admin_ip`. The address is blurred.*
 
-![`terraform.tfvars`](evidence/Screenshot%202026-11-27%20161856.png)
+![`terraform.tfvars`](evidence/07-terraform-tfvars.png)
 *`terraform.tfvars` open in the editor. The subscription ID, admin IP and SSH public key are blurred.*
 
 
@@ -69,7 +73,7 @@ terraform output backend_config
 
 This creates the storage account for the Terraform state, using local state. Keep `bootstrap/terraform.tfstate`: it is the only record of this account.
 
-![`backend.hcl`](evidence/Screenshot%202026-11-27%20162043.png)
+![`backend.hcl`](evidence/08-backend-hcl.png)
 *`backend.hcl` with the state resource group, storage account, container, key and subscription ID blurred.*
 
 
@@ -119,7 +123,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.pas
 kubectl port-forward svc/argocd-server -n argocd 8080:80
 ```
 
-![Argo CD UI](evidence/Screenshot%202026-11-27%20203438.png)
+![Argo CD UI](evidence/30-argo-cd-ui.png)
 *The Argo CD UI (v3.6.3) through a port-forward on `localhost:8080`, before any application existed.*
 
 
@@ -189,7 +193,7 @@ kubectl apply -f jobs/db-fresh-all.yaml
 kubectl logs -n shelter job/db-fresh-all -f
 ```
 
-![Fresh migration job](evidence/Screenshot%202026-11-27%20204732.png)
+![Fresh migration job](evidence/32-fresh-migration-job.png)
 *The one-off `db-fresh-all` job dropping tables in all five databases and running the migrations.*
 
 
@@ -201,7 +205,7 @@ kubectl port-forward -n shelter svc/shelter-web 8081:80
 
 Open http://localhost:8081. Seeded accounts are listed in the app repo's `docs/getting-started.md`; they all use the password `password`.
 
-![Landing page](evidence/Screenshot%202026-11-27%20211939.png)
+![Landing page](evidence/38-landing-page.png)
 *The app's landing page through a port-forward on `localhost:8081`.*
 
 
@@ -216,7 +220,7 @@ Open http://localhost:8081. Seeded accounts are listed in the app repo's `docs/g
 
 The seeded accounts all use the password `password`. That is only acceptable because the address is IP-restricted.
 
-![The public address](evidence/Screenshot%202026-11-27%20215338.png)
+![The public address](evidence/48-the-public-address.png)
 *The app served at the public Azure address over HTTP ("Not secure"), from the owner's IP.*
 
 
@@ -231,7 +235,7 @@ The seeded accounts all use the password `password`. That is only acceptable bec
 | MariaDB | `az vm run-command invoke -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb --command-id RunShellScript --scripts "@scripts/check-mariadb.sh" --query "value[0].message" -o tsv` | service active, `booking` database present |
 | In-cluster network | `kubectl run nettest --rm -it --restart=Never --image=nicolaka/netshoot -- bash -c "$(cat scripts/nettest.sh)"` | all three names resolve to private addresses and ports open |
 
-![Application healthy, 5/5 databases](evidence/Screenshot%202026-11-27%20204351.png)
+![Application healthy, 5/5 databases](evidence/31-application-healthy-5-5-databases.png)
 *`kubectl get applications` showing `shelter` Synced and Healthy, and `php artisan db:check-connections` reporting 5/5 databases online.*
 
 
@@ -281,7 +285,7 @@ After a full destroy, a new `apply` generates a new random suffix. Every name th
 
 ## 13. Layers added after the first build (built and tested)
 
-The first build used the layers above. These were added afterwards and deployed and tested on 30 November 2026 ([Testing](testing.md)). Read the plan before the first apply anyway.
+The first build used the layers above. These were added afterwards and deployed and tested on 30/11/2026 ([Testing](testing.md)). Read the plan before the first apply anyway.
 
 ### New values for `terraform.tfvars` (envs/dev)
 
@@ -336,3 +340,6 @@ The cluster's API server allow-list includes the firewall's public IP. The first
 
 The order is unchanged. The vault is purged with its backups on destroy (`purge_protected_items_from_vault_on_destroy`), and Defender plans return to Free. Allow another 15 to 20 minutes for the gateway and the firewall.
 
+<!-- docs-nav:start -->
+**[← Previous: Docker images](docker.md) | [Docs index](README.md) | [Next: Roadmap and status →](roadmap.md)**
+<!-- docs-nav:end -->
