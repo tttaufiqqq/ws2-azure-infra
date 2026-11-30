@@ -200,7 +200,8 @@ The environment was rebuilt with the layers written after the first build: the A
 | 7 | The firewall failed to create: a free-trial subscription allows 3 public IPs per region. It was changed to the Standard SKU (one IP) with the NAT gateway off. |
 | 8 | Switching the running cluster to user-defined routing failed: it needs a temporary fourth public IP. The cluster was replaced instead, which exposed two more things: the API server's allow-list must include the firewall's public IP, and one image registry (`ecr-public.aws.com`) was missing from the firewall's list. |
 | 9 | Alerts, the budget and Defender were applied with a placeholder address on a reserved example domain; all three were then checked. |
-| 10 | A final run of every test against the final environment. |
+| 10 | A final run of every test against the final environment: 70 of 70 pass. |
+| 11 | Teardown in the usual order: platform (4), dev (91), bootstrap (10). A check from Azure's side found one orphan, `AzureBackupRG_malaysiawest_1`, which needed its snapshot's open access ended through the REST API before it could be deleted. Only Azure's `NetworkWatcherRG` remains. The commands for the manual steps are in [Manual steps](manual-steps.md). |
 
 The nine findings, and the bugs in the tests, are in [Testing](testing.md#what-testing-found).
 

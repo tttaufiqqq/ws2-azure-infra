@@ -126,6 +126,10 @@ terraform apply destroy-bootstrap.tfplan
 
 Read the plan: `5 to destroy` (the resource group, the storage account, the container, the role assignment and the random suffix). This uses the local state file `bootstrap/terraform.tfstate`, so do not delete that file before this step. Deleting the account deletes the state files of the other two roots.
 
+### Step 5b: remove Azure Backup's own resource group (PowerShell)
+
+If a backup ran, Azure Backup created `AzureBackupRG_<region>_1` to hold snapshots. It is not in Terraform's state, so the destroy leaves it, and a restore test leaves an open access grant that blocks its deletion. The commands are in [Manual steps, section 5.4](manual-steps.md#54-after-a-restore-test-remove-what-azure-backup-left-behind).
+
 ### Step 6: confirm nothing is left (PowerShell)
 
 ```powershell

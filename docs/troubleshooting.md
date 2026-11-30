@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This article lists problems met while building this environment and how to resolve them. For the full story of each, see the [Implementation log](implementation-log.md#4-problems-and-fixes).
+This article lists problems met while building this environment and how to resolve them. For the full story of each, see the [Implementation log](implementation-log.md#4-problems-and-fixes). The commands for the manual recoveries are in [Manual steps](manual-steps.md).
 
 ## 1. Read the deployment error
 
