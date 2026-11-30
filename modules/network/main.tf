@@ -6,6 +6,7 @@
 #   10.20.4.32/27  mysql      delegated to MySQL Flexible Server
 #   10.20.5.0/27   vm         MariaDB VM
 #   10.20.6.0/24   appgw      Application Gateway (WAF_v2); nothing else may live here
+#   10.20.5.32/27  pe         private endpoints (Key Vault, Blob Storage, registry)
 ###############################################################################
 
 locals {
@@ -15,6 +16,7 @@ locals {
     mysql    = cidrsubnet(var.vnet_cidr, 11, 33)
     vm       = cidrsubnet(var.vnet_cidr, 11, 40)
     appgw    = cidrsubnet(var.vnet_cidr, 8, 6)
+    pe       = cidrsubnet(var.vnet_cidr, 11, 41)
   }
 }
 
@@ -235,4 +237,13 @@ resource "azurerm_network_security_group" "appgw" {
 resource "azurerm_subnet_network_security_group_association" "appgw" {
   subnet_id                 = azurerm_subnet.appgw.id
   network_security_group_id = azurerm_network_security_group.appgw.id
+}
+
+# --- Subnet for private endpoints -------------------------------------------------
+# Always created (an empty subnet costs nothing); used only when private endpoints are on.
+resource "azurerm_subnet" "pe" {
+  name                 = "snet-pe"
+  resource_group_name  = var.resource_group_name
+  virtual_network_name = azurerm_virtual_network.this.name
+  address_prefixes     = [local.cidr.pe]
 }

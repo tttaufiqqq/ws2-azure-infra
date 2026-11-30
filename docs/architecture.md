@@ -24,11 +24,11 @@ No foreign key or JOIN can cross a connection, so cross-database rules live in a
 | Resource | Module | Notes |
 |---|---|---|
 | State storage account and container | `bootstrap/` | Local state, applied once. Versioning and 7-day soft delete. |
-| VNet `10.20.0.0/16`, subnets, NSGs, private DNS zones | `modules/network` | Service endpoints for Key Vault and Storage on the AKS subnet. The NAT gateway for the MariaDB VM was on while the VM installed MariaDB, then removed to free a public IP (see [ADR 0008](adr/0008-azure-firewall-standard-for-egress.md)) |
+| VNet `10.20.0.0/16`, subnets, NSGs, NAT gateway, private DNS zones | `modules/network` | Service endpoints for Key Vault and Storage on the AKS subnet (unused when private endpoints are on). The gateway, the firewall and the NAT gateway are the 3 public IPs a free trial allows |
 | PostgreSQL Flexible Server 16 | `modules/postgres` | `users`; VNet-integrated, no public endpoint |
 | MySQL Flexible Server 8.0.21 | `modules/mysql` | `shelter`, `animals`, `reporting`; `for_each` over database names |
 | MariaDB 10.11 VM | `modules/mariadb-vm` | `booking`; Ubuntu 24.04, no public IP |
-| Container Registry (Basic) | `modules/acr` | Admin user off; AKS has `AcrPull` |
+| Container Registry (Premium) | `modules/acr` | Admin user off; AKS has `AcrPull`. Premium is needed for a private endpoint and a firewall (Basic otherwise) |
 | Key Vault (RBAC) | `modules/keyvault` | Database passwords, `laravel-app-key` |
 | AKS, one `Standard_B2als_v2` node | `modules/aks` | Free tier, Azure CNI Overlay, OIDC issuer, Workload Identity, Key Vault CSI |
 | Managed identity + federated credential | `modules/workload-identity` | For service account `shelter/shelter-app` |
@@ -38,6 +38,7 @@ No foreign key or JOIN can cross a connection, so cross-database rules live in a
 | Azure Firewall (Standard), policy, route table | `modules/firewall` | Every outbound connection from the nodes leaves through it and is allowed only if its name is listed |
 | Log Analytics, Container Insights rule, alerts, budget | `modules/monitoring` | Logs from the cluster, the gateway, the firewall and Key Vault; four alert rules and a budget (mailing one address) |
 | Recovery Services vault, daily VM backup | `modules/backup` | Protects the MariaDB VM, 7 days |
+| Private endpoints and private DNS zones for Key Vault, Blob Storage and the registry | `modules/private-endpoints` | In `snet-pe`; the services' own firewalls then admit only the admin's IP ([ADR 0011](adr/0011-private-endpoints-for-key-vault-storage-and-registry.md)) |
 | Defender for Cloud plans, Azure Policy | `modules/hardening` | Defender for Containers, Key Vault and Servers; policy for allowed locations and storage network rules |
 | Managed identity and federated credentials for GitHub Actions | `bootstrap/ci.tf` | Reader on the subscription, write access to the state, `AcrPush` on the registry; it cannot create or change anything |
 
@@ -58,6 +59,7 @@ No foreign key or JOIN can cross a connection, so cross-database rules live in a
 | `snet-vm` | `10.20.5.0/27` | The MariaDB VM (`10.20.5.4`) |
 | `snet-appgw` | `10.20.6.0/24` | The Application Gateway (a subnet of its own; the NSG must allow `GatewayManager` on 65200 to 65535) |
 | `AzureFirewallSubnet` | `10.20.7.0/26` | Azure Firewall (the name is required by Azure) |
+| `snet-pe` | `10.20.5.32/27` | Private endpoints: Key Vault `.36`, registry `.37`, Blob Storage `.39` |
 
 Pods use a separate overlay range (`10.244.0.0/16`) and services `10.96.0.0/16`. Delegated subnets hand a subnet to a managed service: the server gets a private address inside it and has no public endpoint. Two private DNS zones (`ws2.private.postgres...` and `ws2.private.mysql...`) make the server names resolve to those private addresses inside the VNet.
 
@@ -66,9 +68,9 @@ Pods use a separate overlay range (`10.244.0.0/16`) and services `10.96.0.0/16`.
 1. A browser opens `https://ws2-shelter-<suffix>.malaysiawest.cloudapp.azure.com`. The name points at the Application Gateway's public IP. The gateway ends TLS (1.2 or newer, with a certificate it reads from Key Vault), the WAF inspects the request, and only the allowed client IPs get through. Port 80 is redirected to 443. The gateway forwards the request over plain HTTP to the internal load balancer `10.20.0.100`, which sends it to the nginx container in the `shelter` pod (`kubectl port-forward` also works).
 2. nginx serves static files and forwards PHP requests to php-fpm over `localhost:9000`. `/up` is the health check; `/media/...` streams photos.
 3. Laravel opens its five connections to the three database servers over private addresses: PostgreSQL on 5432, MySQL on 3306 (TLS, verified against the system CA bundle), MariaDB on 3306.
-4. Passwords and the app key are read from Key Vault by the CSI driver, which copies them into a Kubernetes Secret that the pod reads as environment variables.
+4. Passwords and the app key are read from Key Vault by the CSI driver (over the Key Vault private endpoint), which copies them into a Kubernetes Secret that the pod reads as environment variables.
 5. Photos are written and read in Blob Storage by the pod, authenticated with Workload Identity. The app streams each image to the browser; the browser never contacts storage.
-6. A second pod runs Laravel's scheduler (database status every minute, dashboard statistics every five).
+6. A second pod runs Laravel's scheduler (database status every minute, dashboard statistics every five). A nightly CronJob runs `db:audit-orphans`, which checks the references between the five databases.
 
 Delivery takes a separate path: you push the image to the registry from WSL, Argo CD pulls the manifests from GitHub, and AKS pulls the image with its own identity. All of that outbound traffic from the nodes goes through the firewall.
 
@@ -83,8 +85,9 @@ What the design does:
 - **No public endpoint on any database.** PostgreSQL and MySQL are VNet-integrated; the MariaDB VM has no public IP and an NSG that admits port 3306 only from the AKS subnet. Admin access to the VM is `az vm run-command`, not SSH.
 - **No stored cloud credentials.** The pod becomes a managed identity through Workload Identity: the cluster signs a token for the service account, Entra ID checks it against the federated credential, and the pod receives an Azure token. The same identity reads Key Vault and Blob Storage.
 - **Least privilege.** The identity is `Key Vault Secrets User` (read only) on the vault and `Storage Blob Data Contributor` on one container.
-- **Photos account:** shared keys disabled, no anonymous access, firewall default Deny with only the AKS subnet and one IP allowed, versioning and soft delete.
-- **Key Vault:** RBAC mode, firewall default Deny with the AKS subnet and one IP allowed.
+- **Photos account:** shared keys disabled, no anonymous access, firewall default Deny with only one IP allowed (the cluster uses the private endpoint), versioning and soft delete.
+- **Key Vault:** RBAC mode, firewall default Deny with only one IP allowed (the cluster uses the private endpoint).
+- **Registry:** Premium, firewall default Deny with only one IP allowed; the cluster pulls over its private endpoint.
 - **TLS to the managed databases.** The app is given a CA bundle path for the MySQL connections.
 - **AKS API server** is public but restricted to your IP and, once the firewall is on, the firewall's public IP (the nodes reach the API server from it).
 - **Outbound traffic** from the nodes goes through Azure Firewall and is allowed only to named destinations: AKS, the registry, Microsoft Container Registry, `quay.io`, ECR Public, GitHub and the payment sandbox.
@@ -93,7 +96,7 @@ What the design does:
 - **The public address** is HTTPS through the gateway, and the WAF lets through only the listed client IPs, so the seeded accounts are not exposed to the internet. The IP list lives in Terraform, not in the public manifests repo.
 - **Public repositories hold no secrets.** The manifests repo contains names and identifiers only.
 
-What it does not do: no network policy or pod security enforcement beyond non-root containers with dropped capabilities, no private endpoints, no private AKS API (both need a runner inside the network, which the quota does not allow), and no certificate that browsers trust (the gateway's is self-issued; a trusted one needs a domain of your own). The seeded user accounts use a trivial password.
+What it does not do: no network policy or pod security enforcement beyond non-root containers with dropped capabilities, no private AKS API (both need a runner inside the network, which the quota does not allow), and no certificate that browsers trust (the gateway's is self-issued; a trusted one needs a domain of your own). The seeded user accounts use a trivial password.
 
 ![Node network rules](evidence/Screenshot%202026-11-27%20194539.png)
 *The first build: the node's network security group with the three default inbound rules (allow virtual network, allow load balancer, deny everything else).*
@@ -120,6 +123,8 @@ One Log Analytics workspace (capped at 1 GB a day) receives Container Insights d
 | Argo CD from a separate public repo | GitOps: Git is the source of truth. The repo is public, so it holds no secrets |
 | Argo CD and the internal Service in Terraform (`envs/platform`) | One `apply` rebuilds the cluster layer, and values that must not be public (your IP) stay out of Git |
 | Application Gateway WAF_v2 instead of Front Door | Front Door is refused on free-trial subscriptions. The gateway gives TLS and a WAF from Azure services alone, at the cost of about $11 a day and a self-issued certificate ([ADR 0007](adr/0007-application-gateway-waf_v2-for-https.md)) |
+| Private endpoints and a Premium registry | The services stop being reachable on a public address that a firewall merely filters ([ADR 0011](adr/0011-private-endpoints-for-key-vault-storage-and-registry.md)) |
+| The reconciliation runs as a CronJob | The audit only ran inside `db:backup`, which needs tools the image does not have ([ADR 0012](adr/0012-nightly-audit-as-a-cronjob.md)) |
 | Azure Firewall Standard, not Basic | A free trial allows 3 public IPs per region and Basic needs two ([ADR 0008](adr/0008-azure-firewall-standard-for-egress.md)) |
 | Argo CD trimmed (no Dex, notifications, ApplicationSet) | The node has about 1.3 GiB of free memory |
 | Separate storage account for photos | Different firewall, key and lifecycle needs from the Terraform state account. See [explainer 12](explainers/12-photos-in-blob-storage.md) |

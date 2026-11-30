@@ -2,10 +2,10 @@ ID:      M2
 Title:   Container Insights: the data collection rule is attached to the cluster and the agents run
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:27:21 (local time)
+Run at:  2026-11-30 13:28:20 (local time)
 ----------------------------------------------------------------------
 Name
 --------------------------
 ContainerInsightsExtension
-ama-logs-jwwpp                                         3/3   Running   0     38m
-ama-logs-rs-7f7cd776fc-2nxnw                           2/2   Running   0     38m
+ama-logs-rs-7f7cd776fc-wkldh                           2/2   Running       0     34m
+ama-logs-z2l4p                                         3/3   Running       0     34m

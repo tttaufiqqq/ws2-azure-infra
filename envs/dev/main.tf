@@ -76,7 +76,7 @@ module "keyvault" {
   tenant_id           = data.azurerm_client_config.current.tenant_id
   admin_object_id     = data.azurerm_client_config.current.object_id
   allowed_ip_cidrs    = [var.admin_ip]
-  allowed_subnet_ids  = [module.network.aks_subnet_id]
+  allowed_subnet_ids  = var.enable_private_endpoints ? [] : [module.network.aks_subnet_id]
 }
 
 # Laravel's APP_KEY: 32 random bytes in the format Laravel expects. Generated
@@ -206,6 +206,11 @@ module "acr" {
   location            = var.location
   resource_group_name = azurerm_resource_group.platform.name
   tags                = local.tags
+
+  # Private endpoints need Premium; the registry's firewall then admits only the admin's IP
+  sku                    = var.enable_private_endpoints ? "Premium" : "Basic"
+  restrict_public_access = var.enable_private_endpoints
+  allowed_ip_ranges      = ["${var.admin_ip}/32"]
 }
 
 # --- Egress firewall ----------------------------------------------------------------
@@ -307,7 +312,7 @@ module "images" {
   container_name       = "shelter-images"
   writer_principal_id  = module.workload_identity.principal_id
   reader_principal_ids = [data.azurerm_client_config.current.object_id]
-  allowed_subnet_ids   = [module.network.aks_subnet_id]
+  allowed_subnet_ids   = var.enable_private_endpoints ? [] : [module.network.aks_subnet_id]
   allowed_ip_addresses = [var.admin_ip]
 }
 
@@ -322,5 +327,23 @@ module "hardening" {
     network  = azurerm_resource_group.network.id
     data     = azurerm_resource_group.data.id
     platform = azurerm_resource_group.platform.id
+  }
+}
+
+# --- Private endpoints for Key Vault, Blob Storage and the registry ----------------------
+module "private_endpoints" {
+  count               = var.enable_private_endpoints ? 1 : 0
+  source              = "../../modules/private-endpoints"
+  name_prefix         = local.name_prefix
+  location            = var.location
+  resource_group_name = azurerm_resource_group.network.name
+  tags                = local.tags
+  vnet_id             = module.network.vnet_id
+  subnet_id           = module.network.pe_subnet_id
+
+  target_ids = {
+    key_vault    = module.keyvault.id
+    storage_blob = module.images.account_id
+    registry     = module.acr.id
   }
 }

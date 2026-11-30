@@ -1,0 +1,26 @@
+ID:      J1
+Title:   The nightly audit job runs on the cluster and finds no orphans in a consistent database
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:10:20 (local time)
+----------------------------------------------------------------------
+NAME               SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+shelter-db-audit   0 18 * * *   <none>     False     0        <none>          9m57s
+job.batch/audit-now condition met
+NAME        STATUS     COMPLETIONS   DURATION   AGE
+audit-now   Complete   1/1           5s         5s
+reporting.report.userID -> users.users.id                                0
+reporting.rescue.caretakerID -> users.users.id                           0
+animals.animal.rescueID -> reporting.rescue.id                           0
+animals.animal.slotID -> shelter.slot.id                                 0
+reporting.image.animalID -> animals.animal.id                            0
+reporting.image.clinicID -> animals.clinic.id                            0
+booking.booking.userID -> users.users.id                                 0
+booking.transaction.userID -> users.users.id                             0
+booking.adoption.animalID -> animals.animal.id                           0
+booking.animal_booking.animalID -> animals.animal.id                     0
+booking.visit_list.userID -> users.users.id                              0
+booking.visit_list_animal.animalID -> animals.animal.id                  0
+
+0 orphan(s) in 12 check(s), 0 skipped
+No logical foreign key orphans.

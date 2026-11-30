@@ -1,0 +1,14 @@
+ID:      P5
+Title:   Registry: Premium, firewall default-deny, and the cluster still pulls from it (forced pull, no cache)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:10:14 (local time)
+----------------------------------------------------------------------
+{
+  "defaultAction": "Deny",
+  "publicAccess": "Enabled",
+  "sku": "Premium"
+}
+pe-pull   0/1   Completed   0     41s
+  Normal  Pulling    39s   kubelet            spec.containers{pe-pull}: Pulling image "acrws2devmyw2jyj.azurecr.io/shelter-web:v5"
+  Normal  Pulled     39s   kubelet            spec.containers{pe-pull}: Successfully pulled image "acrws2devmyw2jyj.azurecr.io/shelter-web:v5" in 189ms (189ms including waiting). Image size: 23240230 bytes.

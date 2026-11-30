@@ -2,6 +2,6 @@ ID:      F3a
 Title:   Allowed destination is reachable from a pod: https://github.com
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:30:34 (local time)
+Run at:  2026-11-30 13:06:50 (local time)
 ----------------------------------------------------------------------
 REACHED HTTP/1.1 200 OK

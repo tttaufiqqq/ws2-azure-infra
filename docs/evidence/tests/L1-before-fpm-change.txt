@@ -1,0 +1,34 @@
+ID:      L1 (run BEFORE pm.max_children was raised from 8 to 16)
+Title:   Load (moderate load: 10 concurrent users for 45 seconds) through the gateway and WAF: no failed requests, 95th percentile under 3 seconds
+Result:  FAIL
+Note:    
+Run at:  2026-11-30 13:12:10 (local time)
+----------------------------------------------------------------------
+{
+  "base": "https://ws2-shelter-2jyj.malaysiawest.cloudapp.azure.com",
+  "paths": [
+    "/",
+    "/login"
+  ],
+  "concurrency": 10,
+  "seconds": 59.6,
+  "requests": 1521,
+  "requests_per_second": 25.5,
+  "ok": 1516,
+  "error_rate_percent": 0.33,
+  "latency_ms": {
+    "p50": 262,
+    "p95": 552,
+    "p99": 677,
+    "max": 15015,
+    "mean": 309
+  },
+  "status_codes": {
+    "0": 5,
+    "200": 1516
+  }
+}
+node after the run:
+aks-system-15378051-vmss000000   708m   37%   2167Mi   77%   
+shelter-78895649ff-lzh4j             278m   72Mi   
+shelter-scheduler-5775875784-w59b7   24m    40Mi   

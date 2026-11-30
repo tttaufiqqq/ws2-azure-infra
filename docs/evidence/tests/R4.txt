@@ -1,0 +1,13 @@
+ID:      R4
+Title:   Stopping the managed PostgreSQL server (the users database): the app degrades without crashing, and recovers when it starts again
+Result:  PASS
+Note:    degraded to 4/5 with the site still answering, then fully recovered; stop-to-recovered  s
+Run at:  2026-11-30 14:25:18 (local time)
+----------------------------------------------------------------------
+stopping psql-ws2-dev-myw-2jyj
+WARNING: Server will be automatically started after 7 days if you do not perform a manual start operation
+while stopped: 📊 Connection Summary: 4/5 databases online
+home page while stopped : HTTP 200
+pod restarts while stopped: 0
+starting psql-ws2-dev-myw-2jyj
+all five databases online again; total time from stopping the server: 279 seconds (waited 1 s after the start command returned)

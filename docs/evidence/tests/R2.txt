@@ -1,0 +1,13 @@
+ID:      R2
+Title:   Rebooting the AKS node: the node, the pods, Argo CD and the site all recover by themselves
+Result:  PASS
+Note:    node, pods, Argo CD and the site recovered by themselves, 285 s after the reboot started
+Run at:  2026-11-30 14:15:41 (local time)
+----------------------------------------------------------------------
+restarting scale set aks-system-15378051-vmss, instance 0
+site back at 200 285 seconds after the reboot was started (waited 71 s after the command returned)
+aks-system-15378051-vmss000000   Ready   <none>   85m   v1.36.5
+audit-now-xqdnf                      0/1   Completed   0     65m
+shelter-78895649ff-sckrc             2/2   Running     0     25s
+shelter-scheduler-5775875784-wwh79   1/1   Running     0     25s
+shelter   Synced   Healthy

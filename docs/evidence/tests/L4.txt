@@ -1,0 +1,38 @@
+ID:      L4
+Title:   Load (worst case: 30 users, a new TLS connection for every request): errors under 2 %, 95th percentile under 5 s, healthy afterwards
+Result:  PASS
+Note:    963 requests, 23.1/s, p50 936 ms, p95 1476 ms, errors 0.21 % (new TLS connection per request)
+Run at:  2026-11-30 13:27:43 (local time)
+----------------------------------------------------------------------
+{
+  "base": "https://ws2-shelter-2jyj.malaysiawest.cloudapp.azure.com",
+  "mode": "new TLS connection per request",
+  "paths": [
+    "/",
+    "/login"
+  ],
+  "concurrency": 30,
+  "seconds": 41.6,
+  "requests": 963,
+  "requests_per_second": 23.1,
+  "ok": 961,
+  "error_rate_percent": 0.21,
+  "latency_ms": {
+    "p50": 936,
+    "p95": 1476,
+    "p99": 1907,
+    "max": 15018,
+    "mean": 964
+  },
+  "status_codes": {
+    "0": 2,
+    "200": 961
+  },
+  "first_error": "URLError: <urlopen error timed out>"
+}
+node and pods right after the run:
+aks-system-15378051-vmss000000   873m   45%   2235Mi   80%   
+shelter-78895649ff-mswvs             370m   84Mi   
+shelter-scheduler-5775875784-mhzhv   18m    40Mi   
+after the run: home page HTTP 200 in 0.219764s
+app pod restarts: 0

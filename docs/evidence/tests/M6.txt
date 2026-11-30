@@ -2,13 +2,13 @@ ID:      M6
 Title:   Key Vault audit events reach Log Analytics
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:27:29 (local time)
+Run at:  2026-11-30 13:28:31 (local time)
 ----------------------------------------------------------------------
-OperationName           TableName      Rows
-----------------------  -------------  ------
-SecretGet               PrimaryResult  641
-Authentication          PrimaryResult  253
-VaultGet                PrimaryResult  21
-CertificateGet          PrimaryResult  17
-CertificateContactsGet  PrimaryResult  17
-CertificateList         PrimaryResult  4
+OperationName     TableName      Rows
+----------------  -------------  ------
+SecretGet         PrimaryResult  232
+Authentication    PrimaryResult  100
+SecretGetDeleted  PrimaryResult  18
+VaultGet          PrimaryResult  9
+SecretPurge       PrimaryResult  6
+SecretDelete      PrimaryResult  6

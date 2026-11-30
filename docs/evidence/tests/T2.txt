@@ -1,0 +1,8 @@
+ID:      T2
+Title:   The app's 7 browser tests (headless Chromium) pass on throwaway databases
+Result:  FAIL
+Note:    
+Run at:  2026-11-30 16:24:22 (local time)
+----------------------------------------------------------------------
+== running the suite: php artisan test --testsuite=Browser
+  ...

@@ -1,0 +1,10 @@
+ID:      P2
+Title:   Inside the VNet the three service names resolve to private addresses
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:08:43 (local time)
+----------------------------------------------------------------------
+kv-ws2-dev-myw-2jyj.vault.azure.net                           10.20.5.36
+stws2imgmyw2jyj.blob.core.windows.net                         10.20.5.39
+acrws2devmyw2jyj.azurecr.io                                   10.20.5.38
+acrws2devmyw2jyj.malaysiawest.data.azurecr.io                 10.20.5.37

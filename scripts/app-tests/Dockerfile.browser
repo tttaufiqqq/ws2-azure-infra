@@ -1,0 +1,17 @@
+# Adds Node, Playwright's Chromium and the built front-end assets on top of the test image, for the
+# 7 Browser tests (Pest 4 + Playwright). Used by run.sh when BROWSER=1.
+FROM shelter-tests
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+ && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
+ && rm -rf /var/lib/apt/lists/*
+
+# Playwright and a Chromium with its system libraries
+RUN npm install --no-audit --no-fund playwright \
+ && npx playwright install --with-deps chromium
+
+# The app's own assets (the pages reference the Vite build)
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi \
+ && npm run build

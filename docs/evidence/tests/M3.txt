@@ -2,9 +2,9 @@ ID:      M3
 Title:   Container logs and pod inventory reach Log Analytics
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:27:23 (local time)
+Run at:  2026-11-30 13:28:22 (local time)
 ----------------------------------------------------------------------
 T                 TableName      Rows
 ----------------  -------------  ------
-KubePodInventory  PrimaryResult  1582
-ContainerLogV2    PrimaryResult  2845
+KubePodInventory  PrimaryResult  1261
+ContainerLogV2    PrimaryResult  29961

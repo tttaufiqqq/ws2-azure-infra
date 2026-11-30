@@ -1,0 +1,10 @@
+ID:      R5
+Title:   Restarting the MariaDB VM: MariaDB starts by itself and the data is intact
+Result:  PASS
+Note:    MariaDB started by itself; tables and routines unchanged (6 and 24); restart-to-recovered 44 s
+Run at:  2026-11-30 14:27:08 (local time)
+----------------------------------------------------------------------
+before: Enable succeeded: [stdout] 6 24 [stderr] 
+}
+all five databases online; total time from starting the restart: 44 seconds
+after : Enable succeeded: [stdout] 6 24 [stderr] 

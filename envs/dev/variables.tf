@@ -130,6 +130,17 @@ variable "firewall_sku" {
   description = "Standard needs 1 public IP (about $1.25 an hour); Basic needs 2 (about $0.40). The free trial allows 3 per region in total, so Basic only fits with the NAT gateway off AND the cluster already on user-defined routing."
 }
 
+variable "enable_private_endpoints" {
+  type        = bool
+  default     = false
+  description = <<-EOT
+    Private endpoints for Key Vault, Blob Storage and the registry. Also: the registry becomes
+    Premium (about $1.67 a day) with its firewall default-deny, and the AKS subnet is removed
+    from the Key Vault and Storage firewalls, so the app only works if its traffic really uses
+    the private path. The GitHub-hosted image workflow cannot reach a restricted registry.
+  EOT
+}
+
 variable "enable_firewall" {
   type        = bool
   default     = true

@@ -48,3 +48,8 @@ output "app_url" {
 
 output "app_public_ip" { value = module.appgw.public_ip }
 output "internal_lb_ip" { value = var.internal_lb_ip }
+
+output "private_endpoint_ips" {
+  description = "What the Key Vault, Blob Storage and registry names resolve to inside the VNet (empty when private endpoints are off)."
+  value       = var.enable_private_endpoints ? module.private_endpoints[0].private_ips : {}
+}

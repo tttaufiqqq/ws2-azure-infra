@@ -2,6 +2,6 @@ ID:      F3b
 Title:   Allowed destination is reachable from a pod: https://login.microsoftonline.com
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:30:35 (local time)
+Run at:  2026-11-30 13:06:51 (local time)
 ----------------------------------------------------------------------
 REACHED HTTP/1.1 200 OK

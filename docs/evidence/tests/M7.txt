@@ -2,7 +2,7 @@ ID:      M7
 Title:   Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:27:35 (local time)
+Run at:  2026-11-30 13:28:39 (local time)
 ----------------------------------------------------------------------
 action group:
 {

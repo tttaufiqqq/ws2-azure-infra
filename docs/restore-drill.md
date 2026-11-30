@@ -3,7 +3,7 @@
 This article shows how to prove that the MariaDB backups work. A backup that has never been restored is a hope, not a backup.
 
 > [!NOTE]
-> *Not run.* The backup resources and the dump script are written and validated, but no restore was done as part of the build. Run the drill once while the environment is up and record the result in the [evidence](evidence/README.md) folder.
+> Run on 30 November 2026 ([Testing](testing.md), tests B3 to B6). The dump and its restore, a restore to disks, and a full restore of the VM from a recovery point all passed. The commands below are the ones that worked.
 
 ## What protects what
 
@@ -40,14 +40,30 @@ The two row counts and the two routine counts should match. (Table names depend 
 
 ## 3. Restore the VM from Azure Backup (PowerShell)
 
-The `az backup` commands below were written from the CLI reference and have not been run; check each with `az backup ... --help` (the container and item names in particular take a longer form than the VM name). Take a backup first, so there is a recovery point to restore from, then restore the disks to a scratch storage account:
+Take a backup first (a few minutes to half an hour), so there is a recovery point that holds the current data. Then write something after it, so the restore has something to prove:
 
 ```powershell
-az backup protection backup-now -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw --container-name vm-ws2-dev-myw-mariadb --item-name vm-ws2-dev-myw-mariadb --backup-management-type AzureIaasVM --workload-type VM --retain-until 01-01-2027
-az backup recoverypoint list -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw --container-name vm-ws2-dev-myw-mariadb --item-name vm-ws2-dev-myw-mariadb --backup-management-type AzureIaasVM --workload-type VM -o table
+az backup protection backup-now -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw -c vm-ws2-dev-myw-mariadb -i vm-ws2-dev-myw-mariadb --backup-management-type AzureIaasVM --workload-type VM --retain-until 31-12-2026
+az backup job list -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw -o table        # wait for Completed
+# on the VM, a marker written AFTER the backup (send it as a file, see manual-steps.md):
+#   mariadb -e "CREATE TABLE booking.restore_marker (created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP); INSERT INTO booking.restore_marker VALUES (NOW())"
 ```
 
-Then restore a recovery point to disks (`az backup restore restore-disks ... --storage-account <scratch account>`), attach the restored data disk to a scratch VM and start MariaDB on it. That last part needs 2 more vCPUs, which the 4 vCPU quota does not allow while the environment is running. Either deallocate the AKS node pool first, or settle for step 2, which proves the data and the procedures come back.
+Restore the newest recovery point to disks (the CLI does not promise an order, so sort it yourself), then swap the VM's OS disk for the restored one:
+
+```powershell
+$rps = az backup recoverypoint list -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw -c vm-ws2-dev-myw-mariadb -i vm-ws2-dev-myw-mariadb --backup-management-type AzureIaasVM --workload-type VM -o json | ConvertFrom-Json
+$rp = $rps | Sort-Object { [datetime]$_.properties.recoveryPointTime } -Descending | Select-Object -First 1
+az backup restore restore-disks -g rg-ws2-dev-myw-data -v rsv-ws2-dev-myw -c vm-ws2-dev-myw-mariadb -i vm-ws2-dev-myw-mariadb -r $rp.name --storage-account <scratch storage account> --target-resource-group rg-ws2-dev-myw-data --restore-mode AlternateLocation
+# the job finishes with "CompletedWithWarnings" under the 4 vCPU quota: the data and the OS disk are restored; only the generated VM template cannot be validated.
+az vm deallocate -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb
+az vm update -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb --os-disk <restored disk id>
+az vm start -g rg-ws2-dev-myw-data -n vm-ws2-dev-myw-mariadb
+```
+
+**Why a swap and not a second VM:** in this subscription a deallocated VM still counts against the vCPU quota (checked for ten minutes), so a second 2 vCPU VM cannot be created next to the cluster and the original. Replacing the failed VM's disk is also what you would do after a real failure.
+
+On the restored VM `systemctl is-active mariadb` should say `active` without help, `booking` should have the same tables, routines and triggers as at backup time (6, 24 and 11 here), and `restore_marker` should be **gone**. Test B6 does all of this and checks it.
 
 ## 4. Record it
 

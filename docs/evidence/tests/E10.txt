@@ -2,7 +2,7 @@ ID:      E10
 Title:   WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:25:41 (local time)
+Run at:  2026-11-30 13:04:52 (local time)
 ----------------------------------------------------------------------
 login page with session cookies : HTTP 200
 home page with session cookies  : HTTP 200

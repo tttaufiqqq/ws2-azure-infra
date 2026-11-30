@@ -305,7 +305,7 @@ enable_firewall = true
 firewall_sku    = "Standard"   # the default; Basic needs a second address
 ```
 
-The cluster is then created with user-defined routing from the start, behind the firewall, with no outbound address of its own. The public addresses are the gateway's, the firewall's and the NAT gateway's: three, which should fit. That exact combination was **not run**: the tested environment had been built without the firewall first, so its cluster already held an address, and the NAT gateway was removed to make room. If you do hit `PublicIPCountLimitReached`, set `enable_nat_gateway = false`, but only after the MariaDB VM has been set up, because without the NAT gateway the VM cannot install packages.
+The cluster is then created with user-defined routing from the start, behind the firewall, with no outbound address of its own. The public addresses are the gateway's, the firewall's and the NAT gateway's: three, and that exact combination was built in the third build (105 resources, no errors, public IPs at 3 of 3). The second build had to remove the NAT gateway instead, because its cluster had been created before the firewall and already held an address. If you do hit `PublicIPCountLimitReached`, set `enable_nat_gateway = false`, but only after the MariaDB VM has been set up, because without the NAT gateway the VM cannot install packages.
 
 The cluster's API server allow-list includes the firewall's public IP. The first deploy behind the firewall found that the Argo CD chart pulls Redis from `ecr-public.aws.com`, which is on the allow-list now. If something else is denied, the firewall log (Log Analytics, `AZFWApplicationRule`, action *Deny*) names it.
 

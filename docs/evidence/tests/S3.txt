@@ -2,7 +2,7 @@ ID:      S3
 Title:   GitHub workflow files are valid YAML with the expected jobs
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:22:35 (local time)
+Run at:  2026-11-30 13:01:50 (local time)
 ----------------------------------------------------------------------
 C:\Users\taufi\Documents\UTeM\Degree\Year 4 Sem 1\Azure Cloud Projects\ws2-azure-infra\.github\workflows\image.yml ['build']
 C:\Users\taufi\Documents\UTeM\Degree\Year 4 Sem 1\Azure Cloud Projects\ws2-azure-infra\.github\workflows\terraform.yml ['validate', 'plan']

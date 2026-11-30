@@ -205,6 +205,21 @@ The environment was rebuilt with the layers written after the first build: the A
 
 The nine findings, and the bugs in the tests, are in [Testing](testing.md#what-testing-found).
 
+## 8. The third build: the remaining items (30 November 2026)
+
+Built to close what the second build left open: private endpoints, the nightly reconciliation job, failure and load tests, a full restore, and the app's own tests. 89 tests were recorded in all ([Testing](testing.md)).
+
+| Step | What happened |
+|---|---|
+| 1 | Built with the firewall, NAT gateway and gateway together from the first apply: 105 resources, no errors, exactly 3 public IPs. Before that, a read-only plan caught a registry argument that is a list in this provider version, not a block. |
+| 2 | Private endpoints for Key Vault, Blob Storage and the registry (Premium). The AKS subnet was removed from their firewalls, and the app kept working: secrets, photos and image pulls all used the private path (P1 to P5). |
+| 3 | `db:audit-orphans` and a nightly CronJob were written in the app and manifests repositories. It passes on a consistent database and fails on a planted orphan (J1, J2). |
+| 4 | The app's own suite ran against throwaway PostgreSQL, MySQL and MariaDB containers: 377 tests pass. One existing test had a faulty helper, fixed in the app. The 7 browser tests pass when run directly but stalled once in the harness (T2). |
+| 5 | Failure tests: a killed pod, a rebooted node (285 s to full recovery), stopped MySQL (298 s) and PostgreSQL (279 s) servers, a restarted VM (44 s). The site stayed up in the partial outages and no pod restarted (R1 to R5). |
+| 6 | Load: about 33 pages a second, bound by the node's CPU, not by PHP workers; 0 errors with connection reuse. A first reading blamed the PHP pool, and that change was reverted. |
+| 7 | Full restore from a recovery point: the VM booted from the restored disk with the backed-up data and without what was written later (B6). A deallocated VM still counts against the vCPU quota here, so the restore swaps the OS disk instead of creating a second VM. |
+| 8 | Teardown: platform (4), dev (105), bootstrap (10), then the Azure Backup resource group, whose open snapshot access had to be ended first. A check from Azure's side found only `NetworkWatcherRG`, no public IPs and none of our vaults. |
+
 ## 6. Evidence by step
 
 Screenshots taken while building, in the order they were made. All of them are listed, with captions, in the [evidence index](evidence/README.md).

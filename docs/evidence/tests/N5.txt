@@ -2,16 +2,16 @@ ID:      N5
 Title:   Migration and seeding run to completion on all five databases (the one-off job, run now)
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:24:28 (local time)
+Run at:  2026-11-30 13:03:38 (local time)
 ----------------------------------------------------------------------
 job.batch/db-fresh-all created
 job.batch/db-fresh-all condition met
 NAME           STATUS     COMPLETIONS   DURATION   AGE
-db-fresh-all   Complete   1/1           27s        28s
+db-fresh-all   Complete   1/1           30s        30s
 --- last lines of the job log
 Cross-references: Shafiqah (Animals), Taufiq (Adopter Profiles)
 =================================
-  Database\Seeders\AnimalProfileSeeder ........................... 441 ms DONE  
+  Database\Seeders\AnimalProfileSeeder ........................... 396 ms DONE  
 
 
 ✓ All databases have been refreshed successfully!

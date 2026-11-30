@@ -1,70 +1,89 @@
-A1	PASS	The login page and the landing page answer 200		2026-11-30 10:26:11
-A2	PASS	A seeded animal photo is served by the app from private Blob Storage		2026-11-30 10:26:11
-A3	PASS	Bad media paths are refused (not found, no directory traversal)		2026-11-30 10:26:12
-A4	PASS	The scheduler pod is running and the app has no restarts		2026-11-30 10:26:12
-A5	PASS	Sessions keep working over HTTPS: the login page sets a Secure-capable session cookie		2026-11-30 10:26:12
-B1	PASS	Recovery Services vault: policy exists and the MariaDB VM is protected		2026-11-30 10:27:39
-B2	PASS	A backup job ran and finished with a recovery point		2026-11-30 10:27:43
-B3	PASS	Logical dump of MariaDB works and keeps the stored procedures and triggers		2026-11-30 10:29:38
-B4	PASS	Restore drill: the dump loads into a scratch database with the same row and routine counts		2026-11-30 10:30:11
-B5	PASS	Restore drill: the Azure Backup recovery point restores to managed disks	data and OS disk restored; the generated VM template could not be validated because another VM would exceed the 4 vCPU quota (expected here)	2026-11-30 10:29:06
+A1	PASS	The login page and the landing page answer 200		2026-11-30 13:05:25
+A2	PASS	A seeded animal photo is served by the app from private Blob Storage		2026-11-30 13:05:26
+A3	PASS	Bad media paths are refused (not found, no directory traversal)		2026-11-30 13:05:27
+A4	PASS	The scheduler pod is running and the app has no restarts		2026-11-30 13:05:28
+A5	PASS	Sessions keep working over HTTPS: the login page sets a Secure-capable session cookie		2026-11-30 13:05:28
+B1	PASS	Recovery Services vault: policy exists and the MariaDB VM is protected		2026-11-30 13:28:43
+B2	PASS	A backup job ran and finished with a recovery point		2026-11-30 13:28:49
+B3	PASS	Logical dump of MariaDB works and keeps the stored procedures and triggers		2026-11-30 13:31:07
+B4	PASS	Restore drill: the dump loads into a scratch database with the same row and routine counts		2026-11-30 13:31:39
+B5	PASS	Restore drill: the Azure Backup recovery point restores to managed disks	data and OS disk restored; the generated VM template could not be validated because another VM would exceed the 4 vCPU quota (expected here)	2026-11-30 13:30:35
+B6	PASS	Full restore: the VM boots from a disk restored from the Azure Backup recovery point, with the backed-up data and without what was written after the backup	restored from the recovery point: 6 24 11 (tables routines triggers) as at backup time, and the marker written afterwards is gone	2026-11-30 15:02:44
 C1	PASS	GitHub Actions signs in to Azure with OIDC and pushes an image to the registry (no stored credential)		2026-11-30 10:32:26
 C2	PASS	The Terraform workflow passes: format, validate (3 roots) and a state-only plan of envs/dev		2026-11-30 10:32:29
 C3	PASS	The CI identity can read and plan but not change anything: no Contributor or Owner		2026-11-30 10:32:36
 C4	PASS	The federated credentials trust only this repository (immutable subject: main branch and pull requests)		2026-11-30 10:32:38
-D1	PASS	envs/dev: a plan right after apply shows no changes (idempotent)		2026-11-30 10:38:22
-D2	PASS	envs/platform: a plan right after apply shows no changes (idempotent)		2026-11-30 10:38:48
-D3	PASS	Every resource in the project resource groups reports Succeeded		2026-11-30 10:23:41
-D4	PASS	The expected kinds of resource exist		2026-11-30 10:23:48
-E1	PASS	HTTPS: the home page answers 200 through the gateway		2026-11-30 10:25:22
-E10	PASS	WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)		2026-11-30 10:25:41
-E2	PASS	HTTP is redirected to HTTPS (permanent)		2026-11-30 10:25:22
-E3	PASS	TLS 1.2 is accepted; TLS 1.0 and 1.1 are refused		2026-11-30 10:25:23
-E4	PASS	The certificate names the gateway address and is self-issued (as documented)		2026-11-30 10:25:23
-E5	PASS	WAF: normal requests pass, SQL injection and XSS probes are blocked		2026-11-30 10:25:24
-E6	PASS	Gateway backend health is Healthy		2026-11-30 10:25:37
-E7	PASS	WAF policy: enabled, Prevention mode, OWASP 3.2, client allow-list rule present		2026-11-30 10:25:40
-E8	PASS	No mixed content: the HTML references no http:// assets		2026-11-30 10:25:40
-E9	PASS	Only the allow-listed client IP can reach the site (rule configuration)		2026-11-30 10:25:43
-F1	PASS	The cluster switched to user-defined routing and is healthy		2026-11-30 10:30:29
-F2	PASS	The node subnet sends 0.0.0.0/0 to the firewall's private IP		2026-11-30 10:30:33
-F3a	PASS	Allowed destination is reachable from a pod: https://github.com		2026-11-30 10:30:34
-F3b	PASS	Allowed destination is reachable from a pod: https://login.microsoftonline.com		2026-11-30 10:30:35
-F3c	PASS	Allowed destination is reachable from a pod: https://dev.toyyibpay.com		2026-11-30 10:30:36
-F4a	PASS	Destination not on the list is blocked from a pod: https://example.com		2026-11-30 10:30:37
-F4b	PASS	Destination not on the list is blocked from a pod: https://www.bing.com		2026-11-30 10:30:37
-F4c	PASS	Destination not on the list is blocked from a pod: https://api.ipify.org		2026-11-30 10:30:38
-F5	PASS	The public site still works through the gateway and the backend is Healthy		2026-11-30 10:30:54
-F6	PASS	Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled		2026-11-30 10:32:12
-F7	PASS	The firewall log records the denied requests from test F4		2026-11-30 10:32:18
-G1	PASS	Argo CD: the shelter application is Synced and Healthy		2026-11-30 10:25:44
-G2	PASS	Self-heal: scaling the app to zero by hand is reverted by Argo CD, and the site comes back		2026-11-30 10:26:09
-G3	PASS	The manifests Argo CD deploys come from the public repo, at the pushed revision		2026-11-30 10:26:10
-H1	PASS	Azure Policy: allowed-locations and storage-network assignments exist on all three resource groups		2026-11-30 10:30:17
-H2	PASS	Azure Policy blocks creating a resource outside Malaysia West		2026-11-30 10:30:22
-H3	PASS	Microsoft Defender for Cloud: the Containers, Key Vault and Servers plans are on (the free trial accepts them)		2026-11-30 10:30:25
-K1	PASS	Key Vault: firewall default-deny, RBAC only, all secrets and the certificate present		2026-11-30 10:25:08
-K2	PASS	No password or key is written into the pod spec (only references to the synced secret)		2026-11-30 10:25:09
-K3	PASS	Workload Identity: the pod gets Azure identity variables and a token file, no stored credential		2026-11-30 10:25:10
-K4	PASS	Storage: shared keys off, no public blobs, TLS 1.2+, firewall default-deny		2026-11-30 10:25:12
-K5	PASS	Photos: the pod can write, read and delete a blob with its identity; anonymous access is refused		2026-11-30 10:25:14
-K6	PASS	Registry: admin user off; the cluster pulls with a role, not a password		2026-11-30 10:25:22
-M1	PASS	Log Analytics workspace exists with the daily ingestion cap		2026-11-30 10:27:16
-M2	PASS	Container Insights: the data collection rule is attached to the cluster and the agents run		2026-11-30 10:27:21
-M3	PASS	Container logs and pod inventory reach Log Analytics		2026-11-30 10:27:23
-M4	PASS	Application Gateway access and WAF logs reach Log Analytics		2026-11-30 10:27:24
-M5	PASS	The WAF log shows the blocked probes from test E5		2026-11-30 10:27:26
-M6	PASS	Key Vault audit events reach Log Analytics		2026-11-30 10:27:29
-M7	PASS	Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications		2026-11-30 10:27:35
-N1	PASS	The app pod resolves the database names to private addresses and reaches their ports		2026-11-30 10:23:49
-N2	PASS	Database servers and the MariaDB VM have no public access		2026-11-30 10:23:57
-N3	PASS	The app connects to all five databases		2026-11-30 10:23:58
-N4	PASS	MySQL refuses a connection without TLS		2026-11-30 10:23:59
-N5	PASS	Migration and seeding run to completion on all five databases (the one-off job, run now)		2026-11-30 10:24:28
-N6	PASS	MariaDB kept its stored procedures and triggers after migration		2026-11-30 10:25:01
-S1	PASS	Terraform code is formatted (all roots and modules)		2026-11-30 10:22:31
-S2	PASS	Terraform validate passes in all three roots		2026-11-30 10:22:35
-S3	PASS	GitHub workflow files are valid YAML with the expected jobs		2026-11-30 10:22:35
-S4	PASS	No secret value appears in the files git tracks (infra repo and manifests repo)		2026-11-30 10:22:47
-X1	PASS	Capacity: the node can still schedule a pod that asks for 128 Mi of memory		2026-11-30 10:27:11
-X2	PASS	Capacity: actual memory use leaves headroom (node under 85%)		2026-11-30 10:27:12
+D1	PASS	envs/dev: a plan right after apply shows no changes (idempotent)		2026-11-30 13:02:24
+D2	PASS	envs/platform: a plan right after apply shows no changes (idempotent)		2026-11-30 13:02:44
+D3	PASS	Every resource in the project resource groups reports Succeeded		2026-11-30 13:02:50
+D4	PASS	The expected kinds of resource exist		2026-11-30 13:02:57
+E1	PASS	HTTPS: the home page answers 200 through the gateway		2026-11-30 13:04:34
+E10	PASS	WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)		2026-11-30 13:04:52
+E2	PASS	HTTP is redirected to HTTPS (permanent)		2026-11-30 13:04:34
+E3	PASS	TLS 1.2 is accepted; TLS 1.0 and 1.1 are refused		2026-11-30 13:04:35
+E4	PASS	The certificate names the gateway address and is self-issued (as documented)		2026-11-30 13:04:35
+E5	PASS	WAF: normal requests pass, SQL injection and XSS probes are blocked		2026-11-30 13:04:36
+E6	PASS	Gateway backend health is Healthy		2026-11-30 13:04:48
+E7	PASS	WAF policy: enabled, Prevention mode, OWASP 3.2, client allow-list rule present		2026-11-30 13:04:51
+E8	PASS	No mixed content: the HTML references no http:// assets		2026-11-30 13:04:51
+E9	PASS	Only the allow-listed client IP can reach the site (rule configuration)		2026-11-30 13:04:54
+F1	PASS	The cluster switched to user-defined routing and is healthy		2026-11-30 13:06:44
+F2	PASS	The node subnet sends 0.0.0.0/0 to the firewall's private IP		2026-11-30 13:06:49
+F3a	PASS	Allowed destination is reachable from a pod: https://github.com		2026-11-30 13:06:50
+F3b	PASS	Allowed destination is reachable from a pod: https://login.microsoftonline.com		2026-11-30 13:06:51
+F3c	PASS	Allowed destination is reachable from a pod: https://dev.toyyibpay.com		2026-11-30 13:06:52
+F4a	PASS	Destination not on the list is blocked from a pod: https://example.com		2026-11-30 13:06:53
+F4b	PASS	Destination not on the list is blocked from a pod: https://www.bing.com		2026-11-30 13:06:58
+F4c	PASS	Destination not on the list is blocked from a pod: https://api.ipify.org		2026-11-30 13:06:59
+F5	PASS	The public site still works through the gateway and the backend is Healthy		2026-11-30 13:07:14
+F6	PASS	Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled		2026-11-30 13:08:32
+F7	PASS	The firewall log records the denied requests from test F4		2026-11-30 13:08:39
+G1	PASS	Argo CD: the shelter application is Synced and Healthy		2026-11-30 13:04:55
+G2	PASS	Self-heal: scaling the app to zero by hand is reverted by Argo CD, and the site comes back		2026-11-30 13:05:24
+G3	PASS	The manifests Argo CD deploys come from the public repo, at the pushed revision		2026-11-30 13:05:25
+H1	PASS	Azure Policy: allowed-locations and storage-network assignments exist on all three resource groups		2026-11-30 13:06:33
+H2	PASS	Azure Policy blocks creating a resource outside Malaysia West		2026-11-30 13:06:38
+H3	PASS	Microsoft Defender for Cloud: the Containers, Key Vault and Servers plans are on (the free trial accepts them)		2026-11-30 13:06:41
+J1	PASS	The nightly audit job runs on the cluster and finds no orphans in a consistent database		2026-11-30 13:10:20
+J2	PASS	The same job FAILS when a cross-database reference is broken (an orphan is planted, then removed)		2026-11-30 13:16:48
+K1	PASS	Key Vault: firewall default-deny, RBAC only, all secrets and the certificate present		2026-11-30 13:04:18
+K2	PASS	No password or key is written into the pod spec (only references to the synced secret)		2026-11-30 13:04:19
+K3	PASS	Workload Identity: the pod gets Azure identity variables and a token file, no stored credential		2026-11-30 13:04:19
+K4	PASS	Storage: shared keys off, no public blobs, TLS 1.2+, firewall default-deny		2026-11-30 13:04:22
+K5	PASS	Photos: the pod can write, read and delete a blob with its identity; anonymous access is refused		2026-11-30 13:04:25
+K6	PASS	Registry: admin user off; the cluster pulls with a role, not a password		2026-11-30 13:04:34
+L1	PASS	Load (normal busy period: 10 concurrent users for 45 seconds): errors under 1 %, 95th percentile under 3 s, healthy afterwards	1500 requests, 33.2/s, p50 324 ms, p95 631 ms, errors 0 % (keep-alive (one connection per worker))	2026-11-30 13:25:00
+L2	PASS	Load (heavy: 30 concurrent users for 30 seconds): errors under 1 %, 95th percentile under 5 s, healthy afterwards	983 requests, 31.9/s, p50 925 ms, p95 1504 ms, errors 0 % (keep-alive (one connection per worker))	2026-11-30 13:25:32
+L3	PASS	Load (saturation: 60 concurrent users for 30 seconds, it must queue and not fail): errors under 1 %, 95th percentile under 8 s, healthy afterwards	991 requests, 31.1/s, p50 1865 ms, p95 2685 ms, errors 0 % (keep-alive (one connection per worker))	2026-11-30 13:26:06
+L4	PASS	Load (worst case: 30 users, a new TLS connection for every request): errors under 2 %, 95th percentile under 5 s, healthy afterwards	963 requests, 23.1/s, p50 936 ms, p95 1476 ms, errors 0.21 % (new TLS connection per request)	2026-11-30 13:27:43
+M1	PASS	Log Analytics workspace exists with the daily ingestion cap		2026-11-30 13:28:12
+M2	PASS	Container Insights: the data collection rule is attached to the cluster and the agents run		2026-11-30 13:28:20
+M3	PASS	Container logs and pod inventory reach Log Analytics		2026-11-30 13:28:22
+M4	PASS	Application Gateway access and WAF logs reach Log Analytics		2026-11-30 13:28:24
+M5	PASS	The WAF log shows the blocked probes from test E5		2026-11-30 13:28:28
+M6	PASS	Key Vault audit events reach Log Analytics		2026-11-30 13:28:31
+M7	PASS	Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications		2026-11-30 13:28:39
+N1	PASS	The app pod resolves the database names to private addresses and reaches their ports		2026-11-30 13:02:58
+N2	PASS	Database servers and the MariaDB VM have no public access		2026-11-30 13:03:05
+N3	PASS	The app connects to all five databases		2026-11-30 13:03:06
+N4	PASS	MySQL refuses a connection without TLS		2026-11-30 13:03:07
+N5	PASS	Migration and seeding run to completion on all five databases (the one-off job, run now)		2026-11-30 13:03:38
+N6	PASS	MariaDB kept its stored procedures and triggers after migration		2026-11-30 13:04:11
+P1	PASS	Three private endpoints exist and are approved (Key Vault, Blob Storage, registry)		2026-11-30 13:08:42
+P2	PASS	Inside the VNet the three service names resolve to private addresses		2026-11-30 13:08:43
+P3	PASS	The private DNS zones exist and are linked to the VNet		2026-11-30 13:08:50
+P4	PASS	Key Vault and Storage no longer admit the AKS subnet, yet the app still reads secrets after a restart (so it uses the private path)		2026-11-30 13:09:29
+P5	PASS	Registry: Premium, firewall default-deny, and the cluster still pulls from it (forced pull, no cache)		2026-11-30 13:10:14
+R1	PASS	Killing the app pod: the site comes back by itself	recovered in 16 s	2026-11-30 13:32:24
+R2	PASS	Rebooting the AKS node: the node, the pods, Argo CD and the site all recover by themselves	node, pods, Argo CD and the site recovered by themselves, 285 s after the reboot started	2026-11-30 14:15:41
+R3	PASS	Stopping the managed MySQL server (the shelter, animals and reporting databases): the app degrades without crashing, and recovers when it starts again	degraded to 2/5 with the site still answering and no pod restarts, then fully recovered; stop-to-recovered 298 s	2026-11-30 14:20:39
+R4	PASS	Stopping the managed PostgreSQL server (the users database): the app degrades without crashing, and recovers when it starts again	degraded to 4/5 with the site still answering and no pod restarts, then fully recovered; stop-to-recovered 279 s	2026-11-30 14:25:18
+R5	PASS	Restarting the MariaDB VM: MariaDB starts by itself and the data is intact	MariaDB started by itself; tables and routines unchanged (6 and 24); restart-to-recovered 44 s	2026-11-30 14:27:08
+S1	PASS	Terraform code is formatted (all roots and modules)		2026-11-30 13:15:59
+S2	PASS	Terraform validate passes in all three roots		2026-11-30 13:01:50
+S3	PASS	GitHub workflow files are valid YAML with the expected jobs		2026-11-30 13:01:50
+S4	PASS	No secret value appears in the files git tracks (infra repo and manifests repo)		2026-11-30 13:02:02
+T1	PASS	The app's own test suite, without the browser tests (Unit, Feature, Procedures) passes on throwaway databases	377 tests passed	2026-11-30 13:29:56
+T2	FAIL	The app's 7 browser tests (headless Chromium) pass on throwaway databases		2026-11-30 16:24:22
+X1	PASS	Capacity: the node can still schedule a pod that asks for 128 Mi of memory		2026-11-30 13:06:27
+X2	PASS	Capacity: actual memory use leaves headroom (node under 85%)		2026-11-30 13:06:27

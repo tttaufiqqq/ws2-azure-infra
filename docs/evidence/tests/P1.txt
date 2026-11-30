@@ -1,0 +1,9 @@
+ID:      P1
+Title:   Three private endpoints exist and are approved (Key Vault, Blob Storage, registry)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:08:42 (local time)
+----------------------------------------------------------------------
+pe-ws2-dev-myw-key-vault                     Approved
+pe-ws2-dev-myw-registry                      Approved
+pe-ws2-dev-myw-storage-blob                  Approved

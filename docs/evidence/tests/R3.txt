@@ -1,0 +1,13 @@
+ID:      R3
+Title:   Stopping the managed MySQL server (the shelter, animals and reporting databases): the app degrades without crashing, and recovers when it starts again
+Result:  PASS
+Note:    degraded to 2/5 with the site still answering, then fully recovered; stop-to-recovered  s
+Run at:  2026-11-30 14:20:39 (local time)
+----------------------------------------------------------------------
+stopping mysql-ws2-dev-myw-2jyj
+WARNING: Server will be automatically started after 30 days if you do not perform a manual start operation
+while stopped: 📊 Connection Summary: 2/5 databases online
+home page while stopped : HTTP 200
+pod restarts while stopped: 0
+starting mysql-ws2-dev-myw-2jyj
+all five databases online again; total time from stopping the server: 298 seconds (waited 1 s after the start command returned)

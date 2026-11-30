@@ -2,11 +2,11 @@ ID:      G1
 Title:   Argo CD: the shelter application is Synced and Healthy
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:25:44 (local time)
+Run at:  2026-11-30 13:04:55 (local time)
 ----------------------------------------------------------------------
 NAME      SYNC STATUS   HEALTH STATUS
 shelter   Synced        Healthy
 argocd-application-controller-0 1/1 Running
-argocd-redis-76b47dc55b-dqr7p 1/1 Running
-argocd-repo-server-6ddcb479b4-kqbt6 1/1 Running
-argocd-server-5747bfb48-4tc58 1/1 Running
+argocd-redis-76b47dc55b-zx2tc 1/1 Running
+argocd-repo-server-6ddcb479b4-fmftx 1/1 Running
+argocd-server-5747bfb48-xznz4 1/1 Running

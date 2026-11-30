@@ -1,0 +1,25 @@
+ID:      J2
+Title:   The same job FAILS when a cross-database reference is broken (an orphan is planted, then removed)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:16:48 (local time)
+----------------------------------------------------------------------
+planted on animal 1
+NAME           STATUS   COMPLETIONS   DURATION   AGE
+audit-orphan   Failed   0/1           46s        46s
+reporting.report.userID -> users.users.id                                0
+reporting.rescue.caretakerID -> users.users.id                           0
+animals.animal.rescueID -> reporting.rescue.id                           0
+animals.animal.slotID -> shelter.slot.id                                 1
+reporting.image.animalID -> animals.animal.id                            0
+reporting.image.clinicID -> animals.clinic.id                            0
+booking.booking.userID -> users.users.id                                 0
+booking.transaction.userID -> users.users.id                             0
+booking.adoption.animalID -> animals.animal.id                           0
+booking.animal_booking.animalID -> animals.animal.id                     0
+booking.visit_list.userID -> users.users.id                              0
+booking.visit_list_animal.animalID -> animals.animal.id                  0
+
+1 orphan(s) in 12 check(s), 0 skipped
+Logical foreign key orphans were found.
+restored animal 1

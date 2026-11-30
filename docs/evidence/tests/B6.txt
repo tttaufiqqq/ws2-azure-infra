@@ -1,0 +1,21 @@
+ID:      B6
+Title:   Full restore: the VM boots from a disk restored from the Azure Backup recovery point, with the backed-up data and without what was written after the backup
+Result:  PASS
+Note:    restored from the recovery point: 6 24 11 (tables routines triggers) as at backup time, and the marker written afterwards is gone
+Run at:  2026-11-30 15:02:44 (local time)
+----------------------------------------------------------------------
+taking a fresh backup (incremental: much quicker than the first)
+fresh backup job: Completed
+counts at backup time (tables routines triggers): 6 24 11
+writing a marker table AFTER the backup (it must not survive the restore)
+counts with the marker (tables routines triggers): 7 24 11
+WARNING: A storage account with the provided name strestore2jyj is found. Will continue to update the existing account.
+recovery points: 2; restoring the newest, taken 11/30/2026 14:27:14
+restore job: CompletedWithWarnings
+restored disk: vmws2devmywmariadb-osdisk-20261130-065757
+swapping the VM's OS disk for the restored one (the VM must be deallocated first)
+VM state: VM running
+mariadb active after the restore: True
+counts from the restored data (tables routines triggers): 6 24 11
+marker table present after the restore: 0
+all five databases through the app: 📊 Connection Summary: 5/5 databases online

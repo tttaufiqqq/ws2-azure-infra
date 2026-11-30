@@ -2,7 +2,7 @@ ID:      K1
 Title:   Key Vault: firewall default-deny, RBAC only, all secrets and the certificate present
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:25:08 (local time)
+Run at:  2026-11-30 13:04:18 (local time)
 ----------------------------------------------------------------------
 {
   "defaultAction": "Deny",
@@ -17,4 +17,4 @@ postgres-admin-password
 toyyibpay-category
 toyyibpay-key
 certificates:
-tls-ws2-shelter-rmgn
+tls-ws2-shelter-2jyj

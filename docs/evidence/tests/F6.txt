@@ -2,11 +2,11 @@ ID:      F6
 Title:   Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:32:12 (local time)
+Run at:  2026-11-30 13:08:32 (local time)
 ----------------------------------------------------------------------
 == allowed: mcr.microsoft.com
-pull-allowed   0/1   Completed   0     76s
+pull-allowed   0/1   Completed   0     75s
 == not on the list: docker.io
 pull-denied   0/1   ImagePullBackOff   0     76s
       Reason:       ImagePullBackOff
-  Warning  Failed     34s (x3 over 75s)  kubelet            spec.containers{pull-denied}: Failed to pull image "docker.io/library/nginx:1.27-alpine": failed to pull and unpack image "docker.io/library/nginx:1.27-alpine": failed to resolve image: failed to do request: Head "https://registry-1.docker.io/v2/library/nginx/manifests/1.27-alpine": EOF
+  Warning  Failed     36s (x3 over 74s)  kubelet            spec.containers{pull-denied}: Failed to pull image "docker.io/library/nginx:1.27-alpine": failed to pull and unpack image "docker.io/library/nginx:1.27-alpine": failed to resolve image: failed to do request: Head "https://registry-1.docker.io/v2/library/nginx/manifests/1.27-alpine": EOF

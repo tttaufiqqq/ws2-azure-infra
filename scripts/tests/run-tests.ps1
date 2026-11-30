@@ -7,7 +7,7 @@
 # Needs: az (logged in), terraform and curl.exe in Windows; kubectl, openssl and
 # python3 in WSL. The environment must be deployed (docs/deploy.md).
 param(
-    [string[]]$Group = @('static', 'infra', 'data', 'identity', 'edge', 'gitops', 'app', 'capacity', 'monitoring', 'backup', 'hardening', 'ci'),   # add 'firewall' only after enable_firewall = true
+    [string[]]$Group = @('static', 'infra', 'data', 'identity', 'edge', 'gitops', 'app', 'capacity', 'monitoring', 'backup', 'hardening', 'ci'),   # opt-in groups: apptests (needs Docker in WSL, not Azure), firewall (needs enable_firewall), private (enable_private_endpoints), resilience, load, audit, restore (they stop or change things)
     [string[]]$Only
 )
 
@@ -576,6 +576,270 @@ if ($Group -contains 'ci') {
     Test-Case 'C4' 'The federated credentials trust only this repository (immutable subject: main branch and pull requests)' {
         az identity federated-credential list -g rg-ws2-dev-myw-tfstate --identity-name id-ws2-dev-myw-ci --query '[].{name:name,subject:subject,issuer:issuer}' -o json | ForEach-Object { $_ -replace '@\d+', '@<id>' }
     } { param($o) $o -match 'token.actions.githubusercontent.com' -and $o -match 'ws2-azure-infra@<id>:ref:refs/heads/main' -and $o -match 'pull_request' }
+}
+
+# ============================================================================ private ===
+# Needs enable_private_endpoints = true.
+if ($Group -contains 'private') {
+    $php2 = @'
+kubectl exec -n shelter deploy/shelter -c app -- php -r 'foreach (["__KV__.vault.azure.net","__ST__.blob.core.windows.net","__ACR__.azurecr.io","__ACR__.malaysiawest.data.azurecr.io"] as $h) { echo str_pad($h, 62), gethostbyname($h), "\n"; }' 2>&1
+'@ -replace '__KV__', $kv -replace '__ST__', $img -replace '__ACR__', $acr
+
+    Test-Case 'P1' 'Three private endpoints exist and are approved (Key Vault, Blob Storage, registry)' {
+        az network private-endpoint list -g $rgN -o json | ConvertFrom-Json | ForEach-Object { "{0,-44} {1}" -f $_.name, $_.privateLinkServiceConnections[0].privateLinkServiceConnectionState.status }
+    } { param($o) $o -match 'key-vault\s+Approved' -and $o -match 'storage-blob\s+Approved' -and $o -match 'registry\s+Approved' }
+
+    Test-Case 'P2' 'Inside the VNet the three service names resolve to private addresses' {
+        Invoke-Wsl $php2
+    } { param($o) ([regex]::Matches($o, '10\.20\.5\.(3[2-9]|[45]\d|6[0-3])')).Count -ge 3 }
+
+    Test-Case 'P3' 'The private DNS zones exist and are linked to the VNet' {
+        foreach ($z in 'privatelink.vaultcore.azure.net', 'privatelink.blob.core.windows.net', 'privatelink.azurecr.io') {
+            $links = @(az network private-dns link vnet list -g $rgN -z $z --query '[].name' -o tsv 2>$null).Count
+            "{0,-40} links={1}" -f $z, $links
+        }
+    } { param($o) ([regex]::Matches($o, 'links=1')).Count -eq 3 }
+
+    Test-Case 'P4' 'Key Vault and Storage no longer admit the AKS subnet, yet the app still reads secrets after a restart (so it uses the private path)' {
+        "key vault virtual network rules : " + @(az keyvault show -n $kv --query 'properties.networkAcls.virtualNetworkRules[].id' -o tsv).Count
+        "storage virtual network rules   : " + @(az storage account show -g $rgP -n $img --query 'networkRuleSet.virtualNetworkRules[].virtualNetworkResourceId' -o tsv).Count
+        Invoke-Wsl 'kubectl rollout restart deploy/shelter -n shelter >/dev/null; kubectl rollout status deploy/shelter -n shelter --timeout=300s; sleep 15; kubectl exec -n shelter deploy/shelter -c app -- php artisan db:check-connections 2>&1 | grep -E "Connection Summary"'
+        Invoke-Wsl 'kubectl exec -n shelter deploy/shelter -c app -- php artisan tinker --execute="Storage::disk(\"images\")->put(\"healthcheck/pe.txt\",\"ok\"); echo Storage::disk(\"images\")->get(\"healthcheck/pe.txt\"), PHP_EOL; Storage::disk(\"images\")->delete(\"healthcheck/pe.txt\");" 2>&1'
+    } { param($o) $o -match 'key vault virtual network rules : 0' -and $o -match 'storage virtual network rules   : 0' -and $o -match '5/5 databases online' -and $o -match '(?m)^ok\s*$' }
+
+    Test-Case 'P5' 'Registry: Premium, firewall default-deny, and the cluster still pulls from it (forced pull, no cache)' {
+        az acr show -n $acr --query '{sku:sku.name,publicAccess:publicNetworkAccess,defaultAction:networkRuleSet.defaultAction}' -o json
+        Invoke-Wsl @"
+kubectl delete pod pe-pull -n shelter --ignore-not-found >/dev/null 2>&1
+kubectl run pe-pull -n shelter --restart=Never --image=$acr.azurecr.io/shelter-web:v5 --image-pull-policy=Always --command -- sleep 20 >/dev/null
+sleep 40
+kubectl get pod pe-pull -n shelter --no-headers
+kubectl describe pod pe-pull -n shelter | grep -E 'Pulling|Pulled|Failed' | head -3
+kubectl delete pod pe-pull -n shelter --ignore-not-found >/dev/null 2>&1
+"@
+    } { param($o) $o -match '"sku": "Premium"' -and $o -match '"defaultAction": "Deny"' -and $o -match 'pe-pull\s+\d/\d\s+(Running|Completed)' }
+}
+
+# ============================================================================ audit =====
+if ($Group -contains 'audit') {
+    Test-Case 'J1' 'The nightly audit job runs on the cluster and finds no orphans in a consistent database' {
+        Invoke-Wsl @'
+kubectl get cronjob shelter-db-audit -n shelter
+kubectl delete job audit-now -n shelter --ignore-not-found >/dev/null 2>&1
+kubectl create job --from=cronjob/shelter-db-audit audit-now -n shelter >/dev/null
+kubectl wait --for=condition=complete job/audit-now -n shelter --timeout=180s 2>&1 || true
+kubectl get job audit-now -n shelter
+kubectl logs -n shelter job/audit-now --tail=16
+'@
+    } { param($o) $o -match 'audit-now\s+Complete\s+1/1' -and $o -match '0 orphan\(s\) in 12 check\(s\)' }
+
+    Test-Case 'J2' 'The same job FAILS when a cross-database reference is broken (an orphan is planted, then removed)' {
+        Invoke-Wsl @'
+# plant one orphan: point an animal at a slot id that does not exist
+kubectl exec -n shelter deploy/shelter -c app -- php artisan tinker --execute='$a=DB::connection("animals")->table("animal")->orderBy("id")->first(); file_put_contents("/tmp/orphan.json", json_encode(["id"=>$a->id,"slot"=>$a->slotID])); DB::connection("animals")->table("animal")->where("id",$a->id)->update(["slotID"=>999999]); echo "planted on animal ".$a->id, PHP_EOL;'
+kubectl delete job audit-orphan -n shelter --ignore-not-found >/dev/null 2>&1
+kubectl create job --from=cronjob/shelter-db-audit audit-orphan -n shelter >/dev/null
+sleep 45
+kubectl get job audit-orphan -n shelter
+kubectl logs -n shelter job/audit-orphan --tail=20
+# put it back
+kubectl exec -n shelter deploy/shelter -c app -- php artisan tinker --execute='$o=json_decode(file_get_contents("/tmp/orphan.json"),true); DB::connection("animals")->table("animal")->where("id",$o["id"])->update(["slotID"=>$o["slot"]]); echo "restored animal ".$o["id"], PHP_EOL;'
+kubectl delete job audit-orphan -n shelter --ignore-not-found >/dev/null 2>&1
+'@
+    } { param($o) $o -match 'planted on animal' -and $o -match 'animals\.animal\.slotID -> shelter\.slot\.id\s+1' -and $o -match 'Logical foreign key orphans were found' -and $o -match 'restored animal' }
+}
+
+# ============================================================================ load ======
+# Standards. An "error" is any response that is not 2xx or 3xx, including no response within 15 s.
+#   L1  10 users, keep-alive : errors under 1 %, 95th percentile under 3 s   (normal busy period)
+#   L2  30 users, keep-alive : errors under 1 %, 95th percentile under 5 s   (heavy)
+#   L3  60 users, keep-alive : errors under 1 %, 95th percentile under 8 s   (saturation: it must queue, not fail)
+#   L4  30 users, a NEW TLS connection per request : errors under 2 %, 95th percentile under 5 s
+#       (worst case for the gateway: every request pays a TLS handshake; a browser does not do this)
+# After each run the site must answer 200 within 10 s and the app pod must not have restarted.
+# Why keep-alive is the standard: the first version of these tests opened a new connection for every
+# request and reported timeouts that were the gateway's handshake limit, not the app (docs/testing.md).
+if ($Group -contains 'load') {
+    $loads = @(
+        @('L1', 10, 45, 1.0, 3000, $true, 'normal busy period: 10 concurrent users for 45 seconds'),
+        @('L2', 30, 30, 1.0, 5000, $true, 'heavy: 30 concurrent users for 30 seconds'),
+        @('L3', 60, 30, 1.0, 8000, $true, 'saturation: 60 concurrent users for 30 seconds, it must queue and not fail'),
+        @('L4', 30, 30, 2.0, 5000, $false, 'worst case: 30 users, a new TLS connection for every request')
+    )
+    foreach ($cfg in $loads) {
+        $id = $cfg[0]; $conc = $cfg[1]; $secs = $cfg[2]; $script:LoadMaxErr = $cfg[3]; $script:LoadMaxP95 = $cfg[4]; $ka = $cfg[5]; $label = $cfg[6]
+        $loadArgs = @("https://$fqdn", '--paths', '/', '/login', '--concurrency', $conc, '--seconds', $secs)
+        if ($ka) { $loadArgs += '--keepalive' }
+        Test-Case $id "Load ($label): errors under $($cfg[3]) %, 95th percentile under $($cfg[4] / 1000) s, healthy afterwards" {
+            python "$Root\scripts\tests\loadtest.py" @loadArgs
+            "node and pods right after the run:"; Invoke-Wsl 'kubectl top node --no-headers; kubectl top pod -n shelter --no-headers'
+            "after the run: home page HTTP " + (curl.exe -k -s -o NUL -w '%{http_code} in %{time_total}s' --max-time 10 "https://$fqdn/")
+            "app pod restarts: " + (Invoke-Wsl "kubectl get pods -n shelter -l app=shelter --no-headers | awk '{print `$4}'")
+        } {
+            param($o)
+            $j = [regex]::Match($o, '(?s)\{.*?\n\}\s*\n').Value | ConvertFrom-Json
+            $healthy = ($o -match 'after the run: home page HTTP 200') -and ($o -match 'app pod restarts: 0')
+            $note = "{0} requests, {1}/s, p50 {2} ms, p95 {3} ms, errors {4} % ({5})" -f $j.requests, $j.requests_per_second, $j.latency_ms.p50, $j.latency_ms.p95, $j.error_rate_percent, $j.mode
+            # a run that produced no measurement must FAIL, not pass: $null -lt 2 is true in PowerShell
+            if (-not $j -or -not $j.requests -or $null -eq $j.error_rate_percent) { return $false }
+            if ($healthy -and ($j.error_rate_percent -lt $script:LoadMaxErr) -and ($j.latency_ms.p95 -lt $script:LoadMaxP95)) { $note } else { $false }
+        }
+    }
+}
+
+# ============================================================================ resilience
+# These stop and restart real components. Run them last, then destroy.
+if ($Group -contains 'resilience') {
+    function Wait-SiteUp([int]$Max = 600) {
+        $t0 = Get-Date
+        while (((Get-Date) - $t0).TotalSeconds -lt $Max) {
+            if ((curl.exe -k -s -o NUL -w '%{http_code}' --max-time 8 "https://$fqdn/") -eq '200') { return [int](((Get-Date) - $t0).TotalSeconds) }
+            Start-Sleep 3
+        }
+        return -1
+    }
+    function Wait-DbCheck([string]$Want = '5/5', [int]$Max = 480) {
+        $t0 = Get-Date
+        while (((Get-Date) - $t0).TotalSeconds -lt $Max) {
+            $o = Invoke-Wsl 'kubectl exec -n shelter deploy/shelter -c app -- php artisan db:check-connections 2>&1 | grep -E "Connection Summary"' | Out-String
+            if ($o -match [regex]::Escape($Want)) { return [int](((Get-Date) - $t0).TotalSeconds) }
+            Start-Sleep 10
+        }
+        return -1
+    }
+    $mc = "MC_${rgP}_${aks}_malaysiawest"
+
+    Test-Case 'R1' 'Killing the app pod: the site comes back by itself' {
+        Invoke-Wsl 'kubectl delete pod -n shelter -l app=shelter --wait=false'
+        $secs = Wait-SiteUp 240
+        "site back at 200 after $secs seconds"
+    } { param($o) if ($o -match 'after (\d+) seconds' -and [int]$Matches[1] -ge 0 -and [int]$Matches[1] -le 180) { "recovered in $($Matches[1]) s" } else { $false } }
+
+    Test-Case 'R2' 'Rebooting the AKS node: the node, the pods, Argo CD and the site all recover by themselves' {
+        $vmss = az vmss list -g $mc --query '[0].name' -o tsv
+        "restarting scale set $vmss, instance 0"
+        $t0 = Get-Date
+        az vmss restart -g $mc -n $vmss --instance-ids 0 2>&1 | Select-Object -Last 1
+        $secs = Wait-SiteUp 900
+        "site back at 200 $([int](((Get-Date) - $t0).TotalSeconds)) seconds after the reboot was started (waited $secs s after the command returned)"
+        Invoke-Wsl 'kubectl get nodes --no-headers; kubectl get pods -n shelter --no-headers; kubectl get applications -n argocd --no-headers'
+    } { param($o)
+        $m = [regex]::Match($o, 'site back at 200 (\d+) seconds after the reboot')
+        if ($m.Success -and $o -match '\sReady\s' -and $o -match 'shelter\s+Synced\s+Healthy') { "node, pods, Argo CD and the site recovered by themselves, $($m.Groups[1].Value) s after the reboot started" } else { $false }
+    }
+
+    foreach ($t in @(@('R3', 'MySQL', 'mysql', "mysql-ws2-dev-myw-$suffix", '2/5', 'the shelter, animals and reporting databases'), @('R4', 'PostgreSQL', 'postgres', "psql-ws2-dev-myw-$suffix", '4/5', 'the users database'))) {
+        $id = $t[0]; $engine = $t[1]; $cli = $t[2]; $server = $t[3]; $want = $t[4]; $what = $t[5]
+        Test-Case $id "Stopping the managed $engine server ($what): the app degrades without crashing, and recovers when it starts again" {
+            $t0 = Get-Date
+            "stopping $server"
+            az $cli flexible-server stop -g $rgD -n $server 2>&1 | Select-Object -Last 1
+            Start-Sleep 20
+            $during = Invoke-Wsl 'kubectl exec -n shelter deploy/shelter -c app -- php artisan db:check-connections 2>&1 | grep -E "Connection Summary"' | Out-String
+            "while stopped: $($during.Trim())"
+            "home page while stopped : HTTP " + (curl.exe -k -s -o NUL -w '%{http_code}' --max-time 20 "https://$fqdn/")
+            "pod restarts while stopped: " + (Invoke-Wsl "kubectl get pods -n shelter -l app=shelter --no-headers | awk '{print `$4}'")
+            "starting $server"
+            az $cli flexible-server start -g $rgD -n $server 2>&1 | Select-Object -Last 1
+            $secs = Wait-DbCheck '5/5' 480
+            "all five databases online again; total time from stopping the server: $([int](((Get-Date) - $t0).TotalSeconds)) seconds (waited $secs s after the start command returned)"
+        } { param($o)
+            $tot = [regex]::Match($o, 'total time from stopping the server: (\d+) seconds')
+            if ($o -match [regex]::Escape($want) -and $o -match 'while stopped : HTTP (200|503)' -and $tot.Success -and $o -match 'pod restarts while stopped: 0') { "degraded to $want with the site still answering and no pod restarts, then fully recovered; stop-to-recovered $($tot.Groups[1].Value) s" } else { $false }
+        }
+    }
+
+    Test-Case 'R5' 'Restarting the MariaDB VM: MariaDB starts by itself and the data is intact' {
+        $counts = @'
+mariadb -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='booking'; SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='booking'"
+'@
+        $f = Join-Path $env:TEMP 'r5.sh'; [IO.File]::WriteAllText($f, $counts.Replace("`r`n", "`n") + "`n")
+        $count = { az vm run-command invoke -g $rgD -n vm-ws2-dev-myw-mariadb --command-id RunShellScript --scripts "@$f" --query 'value[0].message' -o tsv }
+        "before: " + ((& $count) -join ' ' -replace '\s+', ' ')
+        $t0 = Get-Date
+        az vm restart -g $rgD -n vm-ws2-dev-myw-mariadb 2>&1 | Select-Object -Last 1
+        $secs = Wait-DbCheck '5/5' 480
+        "all five databases online; total time from starting the restart: $([int](((Get-Date) - $t0).TotalSeconds)) seconds"
+        "after : " + ((& $count) -join ' ' -replace '\s+', ' ')
+    } { param($o)
+        $b = [regex]::Match($o, 'before: .*?\[stdout\]\s*(\d+)\s+(\d+)'); $a = [regex]::Match($o, 'after : .*?\[stdout\]\s*(\d+)\s+(\d+)')
+        $t = [regex]::Match($o, 'total time from starting the restart: (\d+) seconds')
+        if ($t.Success -and $b.Success -and $a.Success -and ($b.Groups[1].Value -eq $a.Groups[1].Value) -and ($b.Groups[2].Value -eq $a.Groups[2].Value)) { "MariaDB started by itself; tables and routines unchanged ($($a.Groups[1].Value) and $($a.Groups[2].Value)); restart-to-recovered $($t.Groups[1].Value) s" } else { $false }
+    }
+}
+
+# ============================================================================ restore ===
+# A second VM cannot be created next to the cluster and the original VM: in this subscription a
+# DEALLOCATED VM still counts against the 4 vCPU quota (found while writing this test), so there is
+# no room. The realistic recovery action fits anyway: replace the failed VM's disk with the disk
+# restored from the recovery point. A marker written AFTER the backup must be gone from the restored
+# data, which proves the data came from the backup and not from the live disk.
+if ($Group -contains 'restore') {
+    Test-Case 'B6' 'Full restore: the VM boots from a disk restored from the Azure Backup recovery point, with the backed-up data and without what was written after the backup' {
+        $v = 'rsv-ws2-dev-myw'; $vm = 'vm-ws2-dev-myw-mariadb'; $stg = "strestore$suffix"
+        function Invoke-OnVm([string]$bash) { $f = Join-Path $env:TEMP 'b6.sh'; [IO.File]::WriteAllText($f, $bash.Replace("`r`n", "`n") + "`n"); az vm run-command invoke -g $rgD -n $vm --command-id RunShellScript --scripts "@$f" --query 'value[0].message' -o tsv }
+        $countSql = @'
+mariadb -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='booking'; SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='booking'; SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='booking'"
+'@
+        $flat = { param($x) (($x -join ' ') -replace '\s+', ' ') -replace '^.*?\[stdout\]\s*', '' -replace '\s*\[stderr\].*$', '' }
+        # The first backup was taken before the databases were migrated, so it holds an empty booking database.
+        # Take a fresh one, so the recovery point under test contains the data.
+        "taking a fresh backup (incremental: much quicker than the first)"
+        $bj = az backup protection backup-now -g $rgD -v $v -c $vm -i $vm --backup-management-type AzureIaasVM --workload-type VM --retain-until 31-12-2026 -o json 2>$null | Out-String | ConvertFrom-Json
+        for ($i = 0; $i -lt 150; $i++) { Start-Sleep 20; $bst = az backup job show -g $rgD -v $v -n $bj.name --query 'properties.status' -o tsv 2>$null; if ($bst -in 'Completed', 'CompletedWithWarnings', 'Failed') { break } }
+        "fresh backup job: $bst"
+        "counts at backup time (tables routines triggers): " + (& $flat (Invoke-OnVm $countSql))
+        "writing a marker table AFTER the backup (it must not survive the restore)"
+        Invoke-OnVm "mariadb -e `"CREATE TABLE booking.restore_marker (created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP); INSERT INTO booking.restore_marker VALUES (NOW())`"" | Out-Null
+        "counts with the marker (tables routines triggers): " + (& $flat (Invoke-OnVm $countSql))
+
+        az storage account create -g $rgD -n $stg -l malaysiawest --sku Standard_LRS --allow-blob-public-access false -o none 2>&1
+        $rpAll = az backup recoverypoint list -g $rgD -v $v -c $vm -i $vm --backup-management-type AzureIaasVM --workload-type VM -o json | Out-String | ConvertFrom-Json
+        $rp = ($rpAll | Sort-Object { [datetime]$_.properties.recoveryPointTime } -Descending | Select-Object -First 1)
+        "recovery points: $(@($rpAll).Count); restoring the newest, taken $($rp.properties.recoveryPointTime)"
+        $job = az backup restore restore-disks -g $rgD -v $v -c $vm -i $vm -r $rp.name --storage-account $stg --target-resource-group $rgD --restore-mode AlternateLocation -o json | Out-String | ConvertFrom-Json
+        for ($i = 0; $i -lt 90; $i++) { Start-Sleep 20; $st = az backup job show -g $rgD -v $v -n $job.name --query 'properties.status' -o tsv; if ($st -in 'Completed', 'CompletedWithWarnings', 'Failed') { break } }
+        "restore job: $st"
+        $disk = az disk list -g $rgD -o json | ConvertFrom-Json | Where-Object { $_.name -like '*osdisk*' } | Sort-Object timeCreated -Descending | Select-Object -First 1
+        "restored disk: $($disk.name)"
+
+        "swapping the VM's OS disk for the restored one (the VM must be deallocated first)"
+        az vm deallocate -g $rgD -n $vm 2>&1 | Select-Object -Last 1
+        az vm update -g $rgD -n $vm --os-disk $disk.id -o none 2>&1 | Select-Object -Last 3
+        az vm start -g $rgD -n $vm 2>&1 | Select-Object -Last 1
+        "VM state: " + (az vm show -g $rgD -n $vm -d --query powerState -o tsv)
+        $up = $false
+        for ($i = 0; $i -lt 30; $i++) { Start-Sleep 10; $c = Invoke-OnVm 'systemctl is-active mariadb'; if (($c -join ' ') -match 'active') { $up = $true; break } }
+        "mariadb active after the restore: $up"
+        "counts from the restored data (tables routines triggers): " + (& $flat (Invoke-OnVm $countSql))
+        "marker table present after the restore: " + ((Invoke-OnVm "mariadb -N -e `"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='booking' AND TABLE_NAME='restore_marker'`"") -join ' ' -replace '\s+', ' ' -replace '^.*?\[stdout\]\s*', '' -replace '\s*\[stderr\].*$', '')
+        "all five databases through the app: " + ((Invoke-Wsl 'kubectl exec -n shelter deploy/shelter -c app -- php artisan db:check-connections 2>&1 | grep -E "Connection Summary"') | Out-String).Trim()
+    } { param($o)
+        $b = [regex]::Match($o, 'counts at backup time[^:]*: (\d+) (\d+) (\d+)'); $w = [regex]::Match($o, 'counts with the marker[^:]*: (\d+) (\d+) (\d+)'); $r = [regex]::Match($o, 'counts from the restored data[^:]*: (\d+) (\d+) (\d+)')
+        $marker = [regex]::Match($o, 'marker table present after the restore: (\d+)')
+        if ($o -match 'fresh backup job: Completed' -and $b.Success -and $w.Success -and $r.Success -and $marker.Success `
+            -and ([int]$w.Groups[1].Value -eq [int]$b.Groups[1].Value + 1) `
+            -and ($r.Value.Split(':')[1].Trim() -eq $b.Value.Split(':')[1].Trim()) `
+            -and ($marker.Groups[1].Value -eq '0') -and $o -match 'mariadb active after the restore: True' -and $o -match 'VM state: VM running') {
+            "restored from the recovery point: " + $r.Value.Split(':')[1].Trim() + " (tables routines triggers) as at backup time, and the marker written afterwards is gone"
+        } else { $false }
+    }
+}
+
+# ============================================================================ apptests ==
+# The app's own Pest suite (343 tests) against throwaway PostgreSQL, MySQL and MariaDB containers in
+# Docker. Needs no Azure. scripts/app-tests/run.sh explains the safety measures.
+if ($Group -contains 'apptests') {
+    $runSh = (Join-Path $Root 'scripts\app-tests\run.sh') -replace '\\', '/' -replace '^([A-Za-z]):', { '/mnt/' + $_.Groups[1].Value.ToLower() }
+    $lastRun = Join-Path $Root 'scripts\app-tests\last-run.txt'
+
+    Test-Case 'T1' "The app's own test suite, without the browser tests (Unit, Feature, Procedures) passes on throwaway databases" {
+        Invoke-Wsl "export PEST_FLAGS=--compact; bash '$runSh' --exclude-testsuite=Browser > /dev/null 2>&1; sed -n '/== running the suite/,`$p' '$($runSh -replace 'run.sh', 'last-run.txt')' | grep -vE '^\s*$' | tail -14"
+    } { param($o) if ($o -match 'Tests:\s+(\d+) passed' -and $o -notmatch 'failed') { "$($Matches[1]) tests passed" } else { $false } }
+
+    Test-Case 'T2' "The app's 7 browser tests (headless Chromium) pass on throwaway databases" {
+        Invoke-Wsl "export BROWSER=1 PEST_FLAGS=--compact; bash '$runSh' --testsuite=Browser > /tmp/browser-console.txt 2>&1; sed -n '/== running the suite/,`$p' '$($runSh -replace 'run.sh', 'last-run.txt')' | grep -vE '^\s*$' | tail -14"
+    } { param($o) if ($o -match 'Tests:\s+(\d+) passed' -and $o -notmatch 'failed') { "$($Matches[1]) tests passed" } else { $false } }
 }
 
 $rows = @(Get-Content $script:ResultsFile -ErrorAction SilentlyContinue)

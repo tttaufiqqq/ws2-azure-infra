@@ -13,7 +13,7 @@ Outbound traffic from the cluster should be limited to what it needs. Two constr
 
 Azure Firewall **Standard**, which needs one address. The cluster is created with user-defined routing from the start, so it never has an outbound address of its own. The SKU is a variable (`firewall_sku`).
 
-In the tested environment the NAT gateway was removed to make room, because the cluster had been created before the firewall and already held an address. A fresh deploy with the firewall from the first apply should fit all three (gateway, firewall, NAT gateway): that was not run.
+In the second build the NAT gateway was removed to make room, because the cluster had been created before the firewall and already held an address. The third build created the firewall with the cluster from the first apply and kept all three addresses (gateway, firewall, NAT gateway): 105 resources, no errors.
 
 The firewall's public IP is added to the API server's authorized IP ranges. Once nodes leave through the firewall, that is the address the API server sees them from; without it the nodes cannot join and the cluster fails with `VMExtensionError_K8SAPIServerConnFail`.
 

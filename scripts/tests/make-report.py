@@ -40,6 +40,11 @@ GROUPS = OrderedDict([
     ("H", ("Hardening", "Azure Policy rules are in force.")),
     ("C", ("CI with OIDC", "GitHub Actions signs in without a stored secret, with the least privilege that works.")),
     ("F", ("Egress firewall", "Outbound traffic from the cluster is limited to a list of names.")),
+    ("P", ("Private endpoints", "Key Vault, Storage and the registry are reached over private addresses, and only that path is left open to the cluster.")),
+    ("J", ("Nightly audit (reconciliation)", "The check for broken references between the five databases runs on the cluster, and fails when one is found.")),
+    ("R", ("Resilience", "What happens when a pod, the node, a database server or the MariaDB VM goes down, and how long recovery takes.")),
+    ("L", ("Load", "Behaviour through the gateway and WAF under concurrent requests.")),
+    ("T", ("The application's own test suite", "The app's 343 tests, run against throwaway PostgreSQL, MySQL and MariaDB containers.")),
 ])
 
 by_group = OrderedDict((g, []) for g in GROUPS)
@@ -63,7 +68,7 @@ Everything below was found by running the tests against the real environment, no
 | 3 | The migration job, then X1 | The node's memory was **98% reserved** (not used: reserved), so a pod asking for 128 Mi could not be scheduled. Container Insights alone reserves about 860 Mi of the 2.78 Gi, and Argo CD asked for four times what it uses. | Argo CD requests lowered to near measured use (limits unchanged): 89% reserved, X1 passes. Container Insights stays; see the trade-off below. |
 | 4 | Running the CI workflows (C1, C2) | Azure refused GitHub's token (`AADSTS700213`). This repository signs tokens with an **immutable subject** that includes the owner and repository IDs, so the federated credential for the name-based subject matched nothing. | The subject prefix is now a variable, set to the immutable form (which also stops a renamed or re-created repository from impersonating this one). |
 | 5 | A browser screenshot, then the WAF log (E10) | **WAF false positive.** OWASP rule 942450 ("SQL hex encoding") fires on Laravel's session and XSRF cookies, which are long random strings. A browser that already has a session cookie was answered with 403. Every `curl` test (E1 to E9) passed because curl sends no cookie. | A narrow exclusion: that one rule, for those two cookies only. The same rule still applies to query strings and forms. |
-| 6 | Applying the firewall | `PublicIPCountLimitReached`: a free-trial subscription allows **3 public IPs per region**. The gateway, the cluster and the NAT gateway already use them, and Azure Firewall Basic needs two more. A fresh deploy with the firewall on would have failed. | The firewall uses the Standard SKU (one IP). In the tested environment the NAT gateway was removed to make room; a fresh deploy with the firewall first should fit all three addresses (not run). The SKU is a variable. |
+| 6 | Applying the firewall | `PublicIPCountLimitReached`: a free-trial subscription allows **3 public IPs per region**. The gateway, the cluster and the NAT gateway already use them, and Azure Firewall Basic needs two more. A fresh deploy with the firewall on would have failed. | The firewall uses the Standard SKU (one IP). In the second build the NAT gateway was removed to make room; the third build created the firewall with the cluster from the start and kept all three addresses (105 resources, no errors). The SKU is a variable. |
 | 6b | Switching the running cluster to the firewall | The same limit again: moving a running cluster to user-defined routing needs a *temporary* fourth public IP. | The cluster is created with user-defined routing from the start (here: replaced). The firewall is a decision for the first deploy. |
 | 6c | The first cluster behind the firewall | The nodes could not join: `K8SAPIServerConnFail`. The API server only accepts its **authorized IP ranges**, and behind the firewall the nodes arrive from the firewall's public IP, which was not on the list. | The firewall's public IP is added to the authorized ranges by the code. |
 | 6d | Installing Argo CD behind the firewall | `ImagePullBackOff` on Redis: the chart pulls it from `ecr-public.aws.com`, a name that was not on the allow-list. This is what the firewall log and test F7 are for. | Added to the allow-list, with the CDN host Amazon serves layers from. |
@@ -72,6 +77,13 @@ Everything below was found by running the tests against the real environment, no
 | 7 | Review, before applying | The "require a tag" policy denies any untagged resource, and some resources Terraform creates (a backup policy) cannot be tagged. | Policy removed. |
 | 8 | B5 | The Azure Backup restore finishes with a warning: Azure cannot validate the VM template because another VM would exceed the 4 vCPU quota. The data and the OS disk are restored. | Documented. A full VM restore needs quota that this subscription does not have. |
 | 9 | G2 | With one replica, the site is briefly unavailable while the pod restarts. Measured: Argo CD restored the replica in about 10 seconds, and the public site was back at 200 about 8 seconds after the pod was ready, with one 502 in between. | Accepted for a learning environment. More replicas would need more memory than the node has. |
+| 10 | T1: the app's own test suite | An existing app test, `DeleteGuardsTest` ("refuses to delete an account when a referencing database cannot be checked"), failed on clean throwaway databases. The app code was right (it fails closed). The test's outage helper changed the config of a connection that was already open, so the query never saw the outage. | One line in the helper (`DB::purge`). Verified: all six tests in the file pass. |
+| 11 | My new audit tests | `db:audit-orphans --json` printed its human-readable message after the JSON when orphans existed, so the output was not valid JSON. | JSON mode prints only JSON; the exit code carries the verdict. |
+| 12 | Writing the reconciliation job | The app's nightly orphan audit only ran inside `db:backup`, which needs `mysqldump` and `pg_dump`. Neither is in the production image, so on Kubernetes the audit never ran. | `db:audit-orphans` as its own command and a nightly CronJob ([ADR 0012](adr/0012-nightly-audit-as-a-cronjob.md)). J1 and J2 test it on the cluster, including that it **fails** on an orphan planted on purpose. |
+| 13 | Planning the third build | The claim that gateway + firewall + NAT gateway fit the free trial's 3 public IPs was untested. | Built that way from the first apply: 105 resources, no errors, exactly 3 public IPs. |
+| 14 | L1 to L4 | Throughput stops at about 33 pages a second, and under load a few requests got no answer. It was **not** the PHP pool: 8 and 16 workers made no measurable difference (my first change to 16 was reverted for that reason). The ceiling is the node's CPU (91% at saturation). The rare timeouts came from my load tool opening a new TLS connection for every request, which the gateway handles at only about 10 handshakes a second per compute unit. | The standard load tests reuse connections like a browser: 0 errors at 10, 30 and 60 users, and overload shows as queueing, not failure. The new-connection worst case is its own test (L4). |
+| 15 | B6 | A deallocated VM still counts against the vCPU quota in this subscription (checked for ten minutes), so a second VM could not be created for the restore test. | The restore test swaps the failed VM's OS disk for the disk restored from the recovery point instead. |
+| 16 | Reviewing my own tests | Two tests could pass without measuring anything: a load test compared a missing error rate (`$null -lt 2` is true in PowerShell), and an earlier restore test matched the word "Completed" inside "CompletedWithWarnings". | A run with no measurement now fails. Both were caught before the results were relied on. |
 
 ### Bugs in the tests themselves
 
@@ -86,6 +98,10 @@ Many of the early failures were mistakes in the tests, not in the infrastructure
 - Azure's own API spells a field `negationConditon`.
 - `$pid` is a reserved variable, and `clean` is a reserved word.
 - A check for "no Contributor role" matched "Storage Blob Data Contributor".
+- Git Bash rewrote the argument `/` into `C:/Program Files/Git/`, so a load tool "failed" every request in microseconds.
+- A `$Matches` value was overwritten by a later `-match` in the same condition, leaving a blank number in a note.
+- An empty string passed as a command-line argument made Python's argument parser reject the whole call.
+- An inline SQL script with nested quotes arrived at MariaDB as `\"`.
 
 ### Trade-off: Container Insights on a single small node
 
@@ -97,16 +113,15 @@ NOT_TESTED = """
 
 | Not tested | Why |
 |---|---|
+| A private AKS API server | It needs a runner inside the network, and the 4 vCPU quota (a deallocated VM counts too) has no room for one. The API server is public, restricted to the admin's IP and the firewall's. |
+| A full (refreshed) Terraform plan in CI | The Key Vault and Storage firewalls admit one IP, so a GitHub runner cannot read them. The CI plan is state-only (`-refresh=false`). A self-hosted runner in the VNet would fix it, and has the same quota problem. |
+| CI in the third build | GitHub Actions and its OIDC identity were tested in the second build (C1 to C4). In the third, the registry's firewall admits only the admin's IP, which a GitHub-hosted runner cannot pass, so the image workflow was not re-run. |
+| That a client outside the allow-list is blocked (E9 checks the rule, not the block) | A second source address is needed; the test machine has one. |
 | That an alert or budget e-mail is delivered (M7 checks that the rules exist and are enabled) | The action group used a placeholder address on a reserved example domain, so no real person is mailed. |
 | What Defender for Cloud reports | H3 checks that the plans are on. Its findings and recommendations were not reviewed. |
-| That a client outside the allow-list is blocked (E9 checks the rule, not the block) | A second source address is needed; the test machine has one. |
-| A full (refreshed) Terraform plan in CI | The Key Vault and Storage firewalls admit only one IP, so a GitHub runner cannot read them. The CI plan is state-only (`-refresh=false`). A self-hosted runner in the VNet would be needed, and the 4 vCPU quota has no room for one. |
-| A restore of the whole VM from Azure Backup | Blocked by the vCPU quota (finding 8). The data, the OS disk and a logical dump restore were tested. |
-| Failure and failover: a database server or the node going down | Not attempted. |
-| Load and performance | Not attempted. |
-| The application's own test suite (343 tests) | Needs its own scratch copies of the five databases; running it against the live ones would destroy their data. |
-| Private endpoints, private AKS, five database servers, the reconciliation job | Not built. See the [roadmap](roadmap.md). |
-| A certificate browsers trust | The certificate is self-issued ([ADR 0007](adr/0007-application-gateway-waf_v2-for-https.md)); test E4 checks that it is what the docs say it is. |
+| More than one replica, or any high availability | One node and one pod: CPU is the limit, and the quota allows no second node. Recovery after a failure was tested (R1 to R5); redundancy was not. |
+| A certificate that browsers trust | The certificate is self-issued ([ADR 0007](adr/0007-application-gateway-waf_v2-for-https.md)); E4 checks that it is what the docs say it is. A trusted one needs a domain of your own. |
+| The app's nightly `db:backup` in the scheduler pod | It fails every night at 02:00 UTC (no dump tools in the image). It is documented in `scheduler.yaml` and replaced here by the audit CronJob; turning it off is an app change. |
 """
 
 lines = []

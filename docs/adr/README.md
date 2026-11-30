@@ -14,3 +14,5 @@ Short records of the decisions that shaped this environment: what forced the cho
 | 0008 | [Azure Firewall for egress: Standard SKU, with the API server's allow-list updated](0008-azure-firewall-standard-for-egress.md) |
 | 0009 | [Backups: managed engines back themselves up, the VM needs Azure Backup](0009-backups-managed-engines-back-themselves-up-the-vm-needs-azure-backup.md) |
 | 0010 | [CI with OIDC and a read-only identity](0010-ci-with-oidc-and-a-read-only-identity.md) |
+| 0011 | [Private endpoints for Key Vault, Blob Storage and the registry](0011-private-endpoints-for-key-vault-storage-and-registry.md) |
+| 0012 | [The nightly reconciliation runs as a CronJob, as its own command](0012-nightly-audit-as-a-cronjob.md) |

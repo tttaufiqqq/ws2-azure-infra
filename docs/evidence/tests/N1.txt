@@ -2,12 +2,12 @@ ID:      N1
 Title:   The app pod resolves the database names to private addresses and reaches their ports
 Result:  PASS
 Note:    
-Run at:  2026-11-30 10:23:49 (local time)
+Run at:  2026-11-30 13:02:58 (local time)
 ----------------------------------------------------------------------
-== psql-ws2-dev-myw-rmgn.postgres.database.azure.com:5432
+== psql-ws2-dev-myw-2jyj.postgres.database.azure.com:5432
   resolves to 10.20.4.4
   port 5432: OPEN
-== mysql-ws2-dev-myw-rmgn.mysql.database.azure.com:3306
+== mysql-ws2-dev-myw-2jyj.mysql.database.azure.com:3306
   resolves to 10.20.4.36
   port 3306: OPEN
 == 10.20.5.4:3306

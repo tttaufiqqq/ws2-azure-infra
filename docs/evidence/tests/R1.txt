@@ -1,0 +1,8 @@
+ID:      R1
+Title:   Killing the app pod: the site comes back by itself
+Result:  PASS
+Note:    recovered in 16 s
+Run at:  2026-11-30 13:32:24 (local time)
+----------------------------------------------------------------------
+pod "shelter-78895649ff-mswvs" deleted from shelter namespace
+site back at 200 after 16 seconds

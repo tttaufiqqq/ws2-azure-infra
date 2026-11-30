@@ -1,0 +1,37 @@
+ID:      L2
+Title:   Load (heavy: 30 concurrent users for 30 seconds): errors under 1 %, 95th percentile under 5 s, healthy afterwards
+Result:  PASS
+Note:    983 requests, 31.9/s, p50 925 ms, p95 1504 ms, errors 0 % (keep-alive (one connection per worker))
+Run at:  2026-11-30 13:25:32 (local time)
+----------------------------------------------------------------------
+{
+  "base": "https://ws2-shelter-2jyj.malaysiawest.cloudapp.azure.com",
+  "mode": "keep-alive (one connection per worker)",
+  "paths": [
+    "/",
+    "/login"
+  ],
+  "concurrency": 30,
+  "seconds": 30.8,
+  "requests": 983,
+  "requests_per_second": 31.9,
+  "ok": 983,
+  "error_rate_percent": 0.0,
+  "latency_ms": {
+    "p50": 925,
+    "p95": 1504,
+    "p99": 1845,
+    "max": 2564,
+    "mean": 928
+  },
+  "status_codes": {
+    "200": 983
+  },
+  "first_error": null
+}
+node and pods right after the run:
+aks-system-15378051-vmss000000   1617m   85%   2231Mi   80%   
+shelter-78895649ff-mswvs             1094m   79Mi   
+shelter-scheduler-5775875784-mhzhv   37m     40Mi   
+after the run: home page HTTP 200 in 0.281715s
+app pod restarts: 0

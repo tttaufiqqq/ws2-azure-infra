@@ -1,0 +1,9 @@
+ID:      P3
+Title:   The private DNS zones exist and are linked to the VNet
+Result:  PASS
+Note:    
+Run at:  2026-11-30 13:08:50 (local time)
+----------------------------------------------------------------------
+privatelink.vaultcore.azure.net          links=1
+privatelink.blob.core.windows.net        links=1
+privatelink.azurecr.io                   links=1
