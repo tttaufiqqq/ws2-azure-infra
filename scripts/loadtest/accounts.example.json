@@ -1,0 +1,5 @@
+{
+  "reporters":  [{ "email": "k6-reporter-1@example.test",  "password": "change-me" }],
+  "caretakers": [{ "email": "k6-caretaker-1@example.test", "password": "change-me" }],
+  "adopters":   [{ "email": "k6-adopter-1@example.test",   "password": "change-me" }]
+}

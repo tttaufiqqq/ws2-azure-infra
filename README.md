@@ -16,8 +16,9 @@ This is a learning project. It moves a working homelab app, a Laravel 12 animal 
 - **Starting point:** the app ran on a homelab (k3s, Argo CD, Vault, Tailscale) with five databases on three engines: PostgreSQL, MySQL and MariaDB.
 - **What is built:** the same app on Azure. Every resource is defined in Terraform. Argo CD deploys the app from Git. Pods read secrets from Key Vault and photos from Blob Storage with Workload Identity, so no password or key is stored in the cluster or in Git.
 - **Verified:** the app connects to all five databases, the databases were migrated and seeded, photos are written, served and uploaded through the app, and Argo CD reports `Synced` and `Healthy`. Details in [Verified](#5-verified-and-not-verified).
-- **Public address:** a free Azure name, `http://ws2-shelter-gi5l.malaysiawest.cloudapp.azure.com`, over plain HTTP. It answers only to the owner's IP address.
-- **Not built:** Front Door and WAF, TLS, Azure Firewall, Bastion, a CI runner, private endpoints, monitoring, and backups beyond the database defaults. See [Limitations](#6-limitations).
+- **Public address (while it is running):** a free Azure name, `https://ws2-shelter-<suffix>.malaysiawest.cloudapp.azure.com`, served by an Application Gateway WAF over HTTPS with a self-issued certificate. It answers only to the owner's IP address.
+- **Also built:** an egress firewall, private endpoints for Key Vault, Blob Storage and the registry, monitoring in Log Analytics, Azure Backup for the MariaDB VM, policy and Defender, and GitHub Actions with OIDC.
+- **Not built:** Front Door (refused on a free trial), a self-hosted runner, a private AKS API, managed Prometheus and Grafana, and a certificate browsers trust. See [Limitations](#6-limitations).
 
 ## 1. The three repositories
 
@@ -86,31 +87,26 @@ The short version. The full steps, with every command, are in [Deploy, redeploy 
 
 ## 5. Verified, and not verified
 
-Checked on 27 November 2026 against the running environment:
+The environment was built three times and tested on 30 November 2026: **89 tests recorded, 88 pass, 1 stalled** (the app's browser tests in the test harness; they passed 7 of 7 when run directly). What each test checks, the evidence and the findings are in [Testing](docs/testing.md).
 
-- All five database connections work from the app pod, including TLS to MySQL (`db:check-connections`: 5/5).
-- The databases were migrated and seeded with `db:fresh-all --seed`: 100 animals, 600 bookings, 49 adoptions and their profiles.
-- Secrets reach the pod from Key Vault through the CSI driver and Workload Identity.
-- Photos: written by the seeder, uploaded through the app's report form, stored in the private container, and served back through the app's `/media` route.
-- Argo CD syncs from Git and reports `Synced` and `Healthy`, and Terraform owns its install.
-- The public address resolves, serves the app and the photos over HTTP, and the load balancer's firewall rule admits only the owner's IP (checked in the network security group).
+**Not verified** (the full list, with reasons, is "What was not tested" in [Testing](docs/testing.md#what-was-not-tested)):
 
-**Not verified:**
-
-- The app's automated test suite (343 tests). It needs real copies of all five databases and has not been run against Azure.
-- Backup and restore, and any failure or failover behaviour.
-- A full `terraform destroy` followed by `apply`.
+- A private AKS API, and a full (refreshed) Terraform plan in CI: both need a runner inside the network.
+- Redundancy: one node and one pod. Recovery after failures was tested; surviving them without a gap was not.
+- Alert e-mails actually arriving, what Defender reports, and a second blocked client IP.
+- The k6 journeys, the failure injection and the two-replica manifests: written, never run ([Load testing](docs/loadtesting.md)).
 
 ## 6. Limitations
 
-- **One node, one replica, one region.** No high availability.
-- **The public address is plain HTTP and locked to one IP.** There is no TLS or custom domain, so it is not suitable for anything sensitive or for real users. `APP_ENV` is `staging` because the app forces `https://` URLs in production.
-- **MariaDB is self-managed** on a VM: no managed MariaDB exists on Azure, and no Azure Backup is configured for it. Both Flexible Servers keep the default 7-day backups.
-- **No cross-database integrity from the engine.** Foreign keys cannot cross connections, so the app enforces the rules in code (see the app repo's docs). The reconciliation job in the original plan was not built.
+- **One node, one region.** One web pod was tested. The manifests now ask for two with a rolling update, but that has not run on a cluster. A node failure is an outage (about 5 minutes to recover when tested).
+- **The certificate is self-issued** and the site is locked to one IP, so it is not suitable for real users. `APP_ENV` is `staging` because the app forces `https://` URLs in production mode.
+- **MariaDB is self-managed** on a VM, because no managed MariaDB exists on Azure. It has Azure Backup (daily, 7 days) and a restore was tested. Both Flexible Servers keep their default 7-day backups.
+- **No cross-database integrity from the engine.** Foreign keys cannot cross connections, so the app enforces the rules in code. A nightly CronJob (`db:audit-orphans`) checks the references and fails on a broken one.
 - **MySQL is 8.0.21**, the version Azure offers here, not the 9.x used locally.
-- **Seed accounts use a trivial password.** Fine behind a port-forward; do not expose the app publicly with them.
-- **No monitoring.** `kubectl logs` only; Azure Monitor, Prometheus and Grafana are not enabled.
-- **ToyyibPay (payments) is not configured.** Its key and category are not in Key Vault yet.
+- **Seed accounts use a trivial password.** Do not expose the app publicly with them.
+- **Monitoring is Log Analytics and Container Insights only.** There is no Prometheus or Grafana.
+- **Payments (ToyyibPay) use a sandbox key** and are not load-tested.
+- **The free-trial subscription limits** (3 public IPs, 4 vCPUs, no Front Door) shaped several choices; see the ADRs.
 
 ## 7. Cost and teardown
 

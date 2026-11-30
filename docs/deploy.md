@@ -241,7 +241,7 @@ The seeded accounts all use the password `password`. That is only acceptable bec
 2. Change the tag in `deployment.yaml`, `scheduler.yaml` and `jobs/db-fresh-all.yaml` in the manifests repo, commit and push.
 3. Argo CD syncs within a few minutes. To force it: `kubectl -n argocd annotate application shelter argocd.argoproj.io/refresh=hard --overwrite`.
 
-The deployment strategy is `Recreate`, so there is a short gap while the old pod stops. The node has no room for two copies side by side.
+**Planned, not yet tested:** the manifests now ask for two web pods with a rolling update (`maxSurge: 0`, `maxUnavailable: 1`), database-backed sessions and cache, a PodDisruptionBudget and a graceful shutdown, so one pod always serves. Until the next build this has not run on a cluster. In the tested builds the strategy was `Recreate`, with a short gap while the old pod stopped, because the node had no room for two copies side by side.
 
 ## 9. Change the configuration
 

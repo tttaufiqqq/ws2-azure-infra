@@ -10,3 +10,7 @@ desktop.ini
 *.tfplan
 backend.hcl
 !backend.hcl.example
+
+scripts/loadtest/accounts.json
+scripts/loadtest/run*.json
+scripts/loadtest/events.tsv

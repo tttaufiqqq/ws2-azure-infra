@@ -12,6 +12,7 @@ Read these in order.
 8. [Architecture decision records](adr/README.md): ten short records of what forced each major choice, what was chosen and what it costs.
 9. [Restore drill](restore-drill.md): how to prove the MariaDB backups work. Written, not run.
 10. [Testing](testing.md): every test run against the deployed environment, how each came out, and what the testing found.
+11. [Load and zero-downtime testing](loadtesting.md): k6 journeys with failure injection, and Log Analytics queries. Written, not yet run.
 11. [Manual steps](manual-steps.md): the commands to run by hand when something leaves the normal path: stuck locks, a failed cluster, cleaning up after backups, GitHub setup.
 12. [Evidence](evidence/README.md): the 50 screenshots taken during the build, with captions. Sensitive values are blurred.
 
