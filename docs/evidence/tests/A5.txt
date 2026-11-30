@@ -2,7 +2,7 @@ ID:      A5
 Title:   Sessions keep working over HTTPS: the login page sets a Secure-capable session cookie
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:34:26 (local time)
+Run at:  2026-11-30 10:26:12 (local time)
 ----------------------------------------------------------------------
 HTTP/1.1 200 OK
 Set-Cookie: XSRF-TOKEN=<value>; expires=<value>; Max-Age=7200; path=/; secure; samesite=lax

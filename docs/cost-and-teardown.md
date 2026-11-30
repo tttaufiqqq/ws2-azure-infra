@@ -14,6 +14,10 @@ This article shows what drives the cost of this environment, how to keep it low,
 | PostgreSQL and MySQL Flexible Servers (B1ms) | Compute hours plus storage | Stop them when idle |
 | NAT gateway and its public IP | Billed hourly whether or not traffic flows | Destroy, or turn off with `enable_nat_gateway = false` (the VM then cannot install packages) |
 | Load balancer and public IP of the cluster | Standard load balancer for AKS outbound traffic, plus a public IP for the app's address | Part of AKS; turn off the app's address with `enable_public_endpoint = false` |
+| Application Gateway WAF_v2 | Hourly, plus capacity units; about $0.40 to 0.50 an hour | Destroy; no off switch |
+| Azure Firewall (Standard) | About $1.25 an hour, billed while it exists | `enable_firewall = false`, or destroy |
+| Log Analytics, Container Insights | Per GB ingested (capped at 1 GB a day in the code) | `enable_container_insights` off; the node reserves about 860 Mi for it |
+| Recovery Services vault and VM backup | Per protected instance and stored GB | Destroyed with the environment |
 | Container Registry (Basic), Key Vault, two storage accounts | Small daily or per-use fees | Negligible at this scale |
 
 Prices depend on region and change over time. Use the [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/) for current rates.
@@ -25,6 +29,9 @@ About **$7 a day** for the whole environment running, from list prices at the ti
 | Service | Cost | Share |
 |---|---|---|
 | *to be filled in from Cost analysis* | | |
+
+> [!NOTE]
+> A free-trial subscription also limits **public IP addresses to 3 per region**. See [Troubleshooting](troubleshooting.md#9-edge-firewall-and-capacity).
 
 ## 3. Budget alerts
 

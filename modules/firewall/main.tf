@@ -19,6 +19,7 @@
 locals {
   cidr_fw   = cidrsubnet(var.vnet_cidr, 10, 28) # 10.20.7.0/26
   cidr_mgmt = cidrsubnet(var.vnet_cidr, 10, 29) # 10.20.7.64/26
+  basic     = var.sku_tier == "Basic"           # Basic needs a second subnet and public IP
 }
 
 # The names AzureFirewallSubnet and AzureFirewallManagementSubnet are required.
@@ -30,6 +31,7 @@ resource "azurerm_subnet" "firewall" {
 }
 
 resource "azurerm_subnet" "management" {
+  count                = local.basic ? 1 : 0
   name                 = "AzureFirewallManagementSubnet"
   resource_group_name  = var.resource_group_name
   virtual_network_name = var.vnet_name
@@ -47,6 +49,7 @@ resource "azurerm_public_ip" "firewall" {
 
 # The Basic SKU needs a second address for Microsoft's own management traffic.
 resource "azurerm_public_ip" "management" {
+  count               = local.basic ? 1 : 0
   name                = "pip-${var.name_prefix}-fw-mgmt"
   location            = var.location
   resource_group_name = var.resource_group_name
@@ -59,7 +62,7 @@ resource "azurerm_firewall_policy" "this" {
   name                = "fwp-${var.name_prefix}"
   location            = var.location
   resource_group_name = var.resource_group_name
-  sku                 = "Basic"
+  sku                 = var.sku_tier
   tags                = var.tags
 }
 
@@ -189,6 +192,11 @@ resource "azurerm_firewall_policy_rule_collection_group" "egress" {
         "*.quay.io",
         "public.ecr.aws",
         "*.public.ecr.aws",
+        # The Argo CD chart pulls Redis from ecr-public.aws.com, and Amazon serves the layers
+        # from this CDN host. Found by the first deploy behind the firewall (ImagePullBackOff).
+        "ecr-public.aws.com",
+        "*.ecr-public.aws.com",
+        "d5l0dvt14r5h8.cloudfront.net",
         "ghcr.io",
         "registry.k8s.io",
         "*.pkg.dev",
@@ -215,7 +223,7 @@ resource "azurerm_firewall" "this" {
   location            = var.location
   resource_group_name = var.resource_group_name
   sku_name            = "AZFW_VNet"
-  sku_tier            = "Basic"
+  sku_tier            = var.sku_tier
   firewall_policy_id  = azurerm_firewall_policy.this.id
   tags                = var.tags
 
@@ -225,10 +233,13 @@ resource "azurerm_firewall" "this" {
     public_ip_address_id = azurerm_public_ip.firewall.id
   }
 
-  management_ip_configuration {
-    name                 = "management"
-    subnet_id            = azurerm_subnet.management.id
-    public_ip_address_id = azurerm_public_ip.management.id
+  dynamic "management_ip_configuration" {
+    for_each = local.basic ? [1] : []
+    content {
+      name                 = "management"
+      subnet_id            = azurerm_subnet.management[0].id
+      public_ip_address_id = azurerm_public_ip.management[0].id
+    }
   }
 
   depends_on = [azurerm_firewall_policy_rule_collection_group.egress]

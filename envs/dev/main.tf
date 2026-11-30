@@ -216,6 +216,7 @@ module "firewall" {
   location            = var.location
   resource_group_name = azurerm_resource_group.network.name
   tags                = local.tags
+  sku_tier            = var.firewall_sku
   vnet_name           = module.network.vnet_name
   vnet_cidr           = module.network.vnet_cidr
   aks_subnet_id       = module.network.aks_subnet_id
@@ -234,16 +235,22 @@ resource "azurerm_role_assignment" "ci_acr_push" {
 }
 
 module "aks" {
-  source               = "../../modules/aks"
-  name_prefix          = local.name_prefix
-  dns_suffix           = local.suffix
-  location             = var.location
-  resource_group_name  = azurerm_resource_group.platform.name
-  tags                 = local.tags
-  subnet_id            = module.network.aks_subnet_id
-  acr_id               = module.acr.id
-  vm_size              = var.vm_size
-  authorized_ip_ranges = ["${var.admin_ip}/32"]
+  source              = "../../modules/aks"
+  name_prefix         = local.name_prefix
+  dns_suffix          = local.suffix
+  location            = var.location
+  resource_group_name = azurerm_resource_group.platform.name
+  tags                = local.tags
+  subnet_id           = module.network.aks_subnet_id
+  acr_id              = module.acr.id
+  vm_size             = var.vm_size
+  # With the firewall on, the nodes reach the API server FROM THE FIREWALL'S PUBLIC IP, so that
+  # address must be on the list or the nodes cannot join (found by the first apply: the VM
+  # extension failed with "unable to establish connection to Kubernetes API server").
+  authorized_ip_ranges = concat(
+    ["${var.admin_ip}/32"],
+    var.enable_firewall ? ["${module.firewall[0].public_ip}/32"] : [],
+  )
 
   enable_container_insights  = true
   log_analytics_workspace_id = module.monitoring.workspace_id

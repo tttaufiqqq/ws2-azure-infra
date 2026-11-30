@@ -10,11 +10,22 @@
 # enable_defender = false and apply again.
 ###############################################################################
 
+# Azure fills in a sub-plan for some plans on its own (PerKeyVault, P1). Declaring the value it
+# sets keeps `terraform plan` empty; leaving it out made Terraform want to replace the plan
+# on every run (found by the idempotency test D1).
+locals {
+  defender_plans = {
+    Containers      = null
+    KeyVaults       = "PerKeyVault"
+    VirtualMachines = "P1"
+  }
+}
+
 resource "azurerm_security_center_subscription_pricing" "plan" {
-  for_each      = var.enable_defender ? toset(["Containers", "KeyVaults", "VirtualMachines"]) : toset([])
+  for_each      = var.enable_defender ? local.defender_plans : {}
   tier          = "Standard"
   resource_type = each.key
-  subplan       = each.key == "VirtualMachines" ? "P1" : null
+  subplan       = each.value
 }
 
 # --- Policy definitions (built in), looked up by name ---------------------------------

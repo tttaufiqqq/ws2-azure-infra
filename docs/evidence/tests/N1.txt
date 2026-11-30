@@ -1,21 +1,15 @@
 ID:      N1
-Title:   Pods resolve the three database names privately and reach their ports
+Title:   The app pod resolves the database names to private addresses and reaches their ports
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:36:05 (local time)
+Run at:  2026-11-30 10:23:49 (local time)
 ----------------------------------------------------------------------
 == psql-ws2-dev-myw-rmgn.postgres.database.azure.com:5432
-10.20.4.4         b9c4c8f445a5.ws2.private.postgres.database.azure.com  b9c4c8f445a5.ws2.private.postgres.database.azure.com psql-ws2-dev-myw-rmgn.postgres.database.azure.com
-All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
-If you don't see a command prompt, try pressing enter.
-warning: couldn't attach to pod/nettest, falling back to streaming logs: unable to upgrade connection: container nettest not found in pod nettest_default
-== psql-ws2-dev-myw-rmgn.postgres.database.azure.com:5432
-10.20.4.4         b9c4c8f445a5.ws2.private.postgres.database.azure.com  b9c4c8f445a5.ws2.private.postgres.database.azure.com psql-ws2-dev-myw-rmgn.postgres.database.azure.com
-Connection to psql-ws2-dev-myw-rmgn.postgres.database.azure.com (10.20.4.4) 5432 port [tcp/postgresql] succeeded!
+  resolves to 10.20.4.4
+  port 5432: OPEN
 == mysql-ws2-dev-myw-rmgn.mysql.database.azure.com:3306
-10.20.4.36        mysql-ws2-dev-myw-rmgn.ws2.private.mysql.database.azure.com  mysql-ws2-dev-myw-rmgn.ws2.private.mysql.database.azure.com mysql-ws2-dev-myw-rmgn.mysql.database.azure.com
-Connection to mysql-ws2-dev-myw-rmgn.mysql.database.azure.com (10.20.4.36) 3306 port [tcp/mysql] succeeded!
+  resolves to 10.20.4.36
+  port 3306: OPEN
 == 10.20.5.4:3306
-10.20.5.4         mariadb-booking.internal.cloudapp.net  mariadb-booking.internal.cloudapp.net
-Connection to 10.20.5.4 3306 port [tcp/mysql] succeeded!
-pod "nettest" deleted from default namespace
+  resolves to 10.20.5.4
+  port 3306: OPEN

@@ -1,0 +1,292 @@
+Final state of the environment, taken just before the second teardown.
+Taken: 2026-11-30 10:39 local time. GUIDs, the admin IP and e-mail addresses are redacted.
+
+==============================================================================
+Resources by resource group (name, type)
+==============================================================================
+
+rg-ws2-dev-myw-network  (15 resources)
+  id-ws2-dev-myw-agw                                             Microsoft.ManagedIdentity/userAssignedIdentities
+  agw-ws2-dev-myw                                                Microsoft.Network/applicationGateways
+  waf-ws2-dev-myw-agw                                            Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies
+  fw-ws2-dev-myw                                                 Microsoft.Network/azureFirewalls
+  fwp-ws2-dev-myw                                                Microsoft.Network/firewallPolicies
+  nsg-ws2-dev-myw-appgw                                          Microsoft.Network/networkSecurityGroups
+  nsg-ws2-dev-myw-vm                                             Microsoft.Network/networkSecurityGroups
+  ws2.private.mysql.database.azure.com                           Microsoft.Network/privateDnsZones
+  ws2.private.postgres.database.azure.com                        Microsoft.Network/privateDnsZones
+  ws2.private.mysql.database.azure.com/link-mysql                Microsoft.Network/privateDnsZones/virtualNetworkLinks
+  ws2.private.postgres.database.azure.com/link-postgres          Microsoft.Network/privateDnsZones/virtualNetworkLinks
+  pip-ws2-dev-myw-agw                                            Microsoft.Network/publicIPAddresses
+  pip-ws2-dev-myw-fw                                             Microsoft.Network/publicIPAddresses
+  rt-ws2-dev-myw-aks                                             Microsoft.Network/routeTables
+  vnet-ws2-dev-myw                                               Microsoft.Network/virtualNetworks
+
+rg-ws2-dev-myw-data  (12 resources)
+  vm-ws2-dev-myw-mariadb_disk1_17075be6eed7453cbb5cd16330527fad  Microsoft.Compute/disks
+  vmws2devmywmariadb-osdisk-20261130-004051                      Microsoft.Compute/disks
+  vmws2devmywmariadb-osdisk-20261130-004546                      Microsoft.Compute/disks
+  vmws2devmywmariadb-osdisk-20261130-021114                      Microsoft.Compute/disks
+  vmws2devmywmariadb-osdisk-20261130-022828                      Microsoft.Compute/disks
+  vm-ws2-dev-myw-mariadb                                         Microsoft.Compute/virtualMachines
+  vm-ws2-dev-myw-mariadb/create-booking-db                       Microsoft.Compute/virtualMachines/runCommands
+  mysql-ws2-dev-myw-rmgn                                         Microsoft.DBforMySQL/flexibleServers
+  psql-ws2-dev-myw-rmgn                                          Microsoft.DBforPostgreSQL/flexibleServers
+  nic-ws2-dev-myw-mariadb                                        Microsoft.Network/networkInterfaces
+  rsv-ws2-dev-myw                                                Microsoft.RecoveryServices/vaults
+  strestorermgn                                                  Microsoft.Storage/storageAccounts
+
+rg-ws2-dev-myw-platform  (12 resources)
+  acrws2devmywrmgn                                               Microsoft.ContainerRegistry/registries
+  aks-ws2-dev-myw                                                Microsoft.ContainerService/managedClusters
+  ag-ws2-dev-myw                                                 Microsoft.Insights/actiongroups
+  dcr-ws2-dev-myw-containers                                     Microsoft.Insights/dataCollectionRules
+  alert-ws2-dev-myw-gateway-unhealthy                            Microsoft.Insights/metricalerts
+  alert-ws2-dev-myw-mariadb-cpu                                  Microsoft.Insights/metricalerts
+  alert-ws2-dev-myw-node-cpu                                     Microsoft.Insights/metricalerts
+  alert-ws2-dev-myw-node-memory                                  Microsoft.Insights/metricalerts
+  kv-ws2-dev-myw-rmgn                                            Microsoft.KeyVault/vaults
+  id-ws2-dev-myw-app                                             Microsoft.ManagedIdentity/userAssignedIdentities
+  log-ws2-dev-myw                                                Microsoft.OperationalInsights/workspaces
+  stws2imgmywrmgn                                                Microsoft.Storage/storageAccounts
+
+rg-ws2-dev-myw-tfstate  (2 resources)
+  id-ws2-dev-myw-ci                                              Microsoft.ManagedIdentity/userAssignedIdentities
+  stws2tfmywl0fp                                                 Microsoft.Storage/storageAccounts
+
+MC_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest  (5 resources)
+  aks-system-10133730-vmss                                       Microsoft.Compute/virtualMachineScaleSets
+  aks-ws2-dev-myw-agentpool                                      Microsoft.ManagedIdentity/userAssignedIdentities
+  azurekeyvaultsecretsprovider-aks-ws2-dev-myw                   Microsoft.ManagedIdentity/userAssignedIdentities
+  kubernetes-internal                                            Microsoft.Network/loadBalancers
+  aks-agentpool-25602911-nsg                                     Microsoft.Network/networkSecurityGroups
+
+==============================================================================
+Public IP addresses against the free-trial limit
+==============================================================================
+2 of 3
+
+==============================================================================
+Cluster
+==============================================================================
+{
+  "monitoring": true,
+  "outbound": "userDefinedRouting",
+  "sku": "Free",
+  "state": "Succeeded",
+  "version": "1.36"
+}
+
+NAME                             STATUS   ROLES    AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
+aks-system-10133730-vmss000000   Ready    <none>   54m   v1.36.5   10.20.0.4     <none>        Ubuntu 24.04.5 LTS   6.8.0-1073-azure (amd64)   containerd://2.3.7-4
+
+NAME                             CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+aks-system-10133730-vmss000000   234m         12%      2130Mi          76%         
+
+argocd argocd-application-controller-0 1/1 Running
+argocd argocd-redis-76b47dc55b-dqr7p 1/1 Running
+argocd argocd-repo-server-6ddcb479b4-kqbt6 1/1 Running
+argocd argocd-server-5747bfb48-4tc58 1/1 Running
+kube-system aks-secrets-store-csi-driver-fn6nf 3/3 Running
+kube-system aks-secrets-store-provider-azure-mxt5w 1/1 Running
+kube-system ama-logs-jwwpp 3/3 Running
+kube-system ama-logs-rs-7f7cd776fc-2nxnw 2/2 Running
+kube-system azure-cns-dnf6n 2/2 Running
+kube-system azure-ip-masq-agent-rcbjc 1/1 Running
+kube-system azure-wi-webhook-controller-manager-75dbc6d84c-4x9c9 1/1 Running
+kube-system azure-wi-webhook-controller-manager-75dbc6d84c-drkkc 1/1 Running
+kube-system cloud-node-manager-kfv6g 1/1 Running
+kube-system coredns-5bf45f87d-gth5s 1/1 Running
+kube-system coredns-5bf45f87d-rs29d 1/1 Running
+kube-system coredns-autoscaler-7467554f77-48867 1/1 Running
+kube-system csi-azuredisk-node-b77tq 3/3 Running
+kube-system csi-azurefile-node-tqxcj 4/4 Running
+kube-system konnectivity-agent-578c69898d-cplq7 1/1 Running
+kube-system konnectivity-agent-578c69898d-lvsb4 1/1 Running
+kube-system konnectivity-agent-autoscaler-5b658f6697-bt48x 1/1 Running
+kube-system kube-proxy-x47tv 1/1 Running
+kube-system metrics-server-dff79fd46-jz5kk 2/2 Running
+kube-system metrics-server-dff79fd46-rhvtc 2/2 Running
+shelter db-fresh-all-qc4f2 0/1 Completed
+shelter shelter-6d6b6f84f8-tnbnh 2/2 Running
+shelter shelter-scheduler-7999699d84-6smxw 1/1 Running
+
+NAME      SYNC STATUS   HEALTH STATUS
+shelter   Synced        Healthy
+
+NAME               TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+shelter-internal   LoadBalancer   10.96.154.196   10.20.0.100   80:32390/TCP   52m
+shelter-web        ClusterIP      10.96.121.231   <none>        80/TCP         35m
+
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1761m (92%)   13442m (707%)
+
+
+==============================================================================
+Edge: gateway, WAF, certificate
+==============================================================================
+{
+  "listeners": [
+    {
+      "name": "http",
+      "protocol": "Http"
+    },
+    {
+      "name": "https",
+      "protocol": "Https"
+    }
+  ],
+  "sku": "WAF_v2",
+  "state": "Succeeded",
+  "tlsPolicy": "AppGwSslPolicy20220101"
+}
+
+Ip           Health
+-----------  --------
+10.20.0.100  Healthy
+
+{
+  "exclusions": [
+    {
+      "selector": "XSRF-TOKEN",
+      "variable": "RequestCookieNames"
+    },
+    {
+      "selector": "laravel_session",
+      "variable": "RequestCookieNames"
+    }
+  ],
+  "mode": "Prevention",
+  "ruleSet": [
+    "3.2"
+  ]
+}
+
+
+==============================================================================
+Firewall
+==============================================================================
+{
+  "sku": "Standard",
+  "state": "Succeeded"
+}
+
+application rule collections and the names they allow:
+  [aks-required] priority 200
+      aks-fqdn-tag: AzureKubernetesService
+      azure-control-plane: management.azure.com, login.microsoftonline.com, *.login.microsoft.com, mcr.microsoft.com, *.data.mcr.microsoft.com, packages.microsoft.com
+      azure-data-plane: *.azurecr.io, *.vault.azure.net, *.blob.core.windows.net
+      monitoring: *.ods.opinsights.azure.com, *.oms.opinsights.azure.com, *.monitoring.azure.com, *.ingest.monitor.azure.com, *.handler.control.monitor.azure.com, global.handler.control.monitor.azure.com, dc.services.visualstudio.com
+  [platform-and-app] priority 300
+      argocd-images-and-git: quay.io, *.quay.io, public.ecr.aws, *.public.ecr.aws, ecr-public.aws.com, *.ecr-public.aws.com, d5l0dvt14r5h8.cloudfront.net, ghcr.io, registry.k8s.io, *.pkg.dev, github.com, *.githubusercontent.com
+      payment-gateway: dev.toyyibpay.com, toyyibpay.com, *.toyyibpay.com
+  [aks-network] priority 100
+      time-sync: *
+      azure-cloud-https: AzureCloud.malaysiawest
+      azure-cloud-tunnel: AzureCloud.malaysiawest
+
+==============================================================================
+Backup
+==============================================================================
+Vm                      Protection    LastBackup    Policy
+----------------------  ------------  ------------  --------
+vm-ws2-dev-myw-mariadb  Healthy       Completed     daily-7d
+
+
+==============================================================================
+Policy and Defender
+==============================================================================
+rg-ws2-dev-myw-network : 
+rg-ws2-dev-myw-data : 
+rg-ws2-dev-myw-platform : 
+Defender plan on: VirtualMachines (P1)
+Defender plan on: KeyVaults (PerKeyVault)
+Defender plan on: Containers ()
+Defender plan on: Discovery ()
+Defender plan on: FoundationalCspm ()
+
+==============================================================================
+Terraform outputs that are not secret
+==============================================================================
+app_url = https://ws2-shelter-rmgn.malaysiawest.cloudapp.azure.com
+app_public_ip = 85.211.248.62
+internal_lb_ip = 10.20.0.100
+acr_login_server = acrws2devmywrmgn.azurecr.io
+aks_name = aks-ws2-dev-myw
+key_vault_name = kv-ws2-dev-myw-rmgn
+
+==============================================================================
+Test results
+==============================================================================
+A1    PASS  The login page and the landing page answer 200
+A2    PASS  A seeded animal photo is served by the app from private Blob Storage
+A3    PASS  Bad media paths are refused (not found, no directory traversal)
+A4    PASS  The scheduler pod is running and the app has no restarts
+A5    PASS  Sessions keep working over HTTPS: the login page sets a Secure-capable session cookie
+B1    PASS  Recovery Services vault: policy exists and the MariaDB VM is protected
+B2    PASS  A backup job ran and finished with a recovery point
+B3    PASS  Logical dump of MariaDB works and keeps the stored procedures and triggers
+B4    PASS  Restore drill: the dump loads into a scratch database with the same row and routine counts
+B5    PASS  Restore drill: the Azure Backup recovery point restores to managed disks
+C1    PASS  GitHub Actions signs in to Azure with OIDC and pushes an image to the registry (no stored credential)
+C2    PASS  The Terraform workflow passes: format, validate (3 roots) and a state-only plan of envs/dev
+C3    PASS  The CI identity can read and plan but not change anything: no Contributor or Owner
+C4    PASS  The federated credentials trust only this repository (immutable subject: main branch and pull requests)
+D1    PASS  envs/dev: a plan right after apply shows no changes (idempotent)
+D2    PASS  envs/platform: a plan right after apply shows no changes (idempotent)
+D3    PASS  Every resource in the project resource groups reports Succeeded
+D4    PASS  The expected kinds of resource exist
+E1    PASS  HTTPS: the home page answers 200 through the gateway
+E10   PASS  WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)
+E2    PASS  HTTP is redirected to HTTPS (permanent)
+E3    PASS  TLS 1.2 is accepted; TLS 1.0 and 1.1 are refused
+E4    PASS  The certificate names the gateway address and is self-issued (as documented)
+E5    PASS  WAF: normal requests pass, SQL injection and XSS probes are blocked
+E6    PASS  Gateway backend health is Healthy
+E7    PASS  WAF policy: enabled, Prevention mode, OWASP 3.2, client allow-list rule present
+E8    PASS  No mixed content: the HTML references no http:// assets
+E9    PASS  Only the allow-listed client IP can reach the site (rule configuration)
+F1    PASS  The cluster switched to user-defined routing and is healthy
+F2    PASS  The node subnet sends 0.0.0.0/0 to the firewall's private IP
+F3a   PASS  Allowed destination is reachable from a pod: https://github.com
+F3b   PASS  Allowed destination is reachable from a pod: https://login.microsoftonline.com
+F3c   PASS  Allowed destination is reachable from a pod: https://dev.toyyibpay.com
+F4a   PASS  Destination not on the list is blocked from a pod: https://example.com
+F4b   PASS  Destination not on the list is blocked from a pod: https://www.bing.com
+F4c   PASS  Destination not on the list is blocked from a pod: https://api.ipify.org
+F5    PASS  The public site still works through the gateway and the backend is Healthy
+F6    PASS  Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled
+F7    PASS  The firewall log records the denied requests from test F4
+G1    PASS  Argo CD: the shelter application is Synced and Healthy
+G2    PASS  Self-heal: scaling the app to zero by hand is reverted by Argo CD, and the site comes back
+G3    PASS  The manifests Argo CD deploys come from the public repo, at the pushed revision
+H1    PASS  Azure Policy: allowed-locations and storage-network assignments exist on all three resource groups
+H2    PASS  Azure Policy blocks creating a resource outside Malaysia West
+H3    PASS  Microsoft Defender for Cloud: the Containers, Key Vault and Servers plans are on (the free trial accepts them)
+K1    PASS  Key Vault: firewall default-deny, RBAC only, all secrets and the certificate present
+K2    PASS  No password or key is written into the pod spec (only references to the synced secret)
+K3    PASS  Workload Identity: the pod gets Azure identity variables and a token file, no stored credential
+K4    PASS  Storage: shared keys off, no public blobs, TLS 1.2+, firewall default-deny
+K5    PASS  Photos: the pod can write, read and delete a blob with its identity; anonymous access is refused
+K6    PASS  Registry: admin user off; the cluster pulls with a role, not a password
+M1    PASS  Log Analytics workspace exists with the daily ingestion cap
+M2    PASS  Container Insights: the data collection rule is attached to the cluster and the agents run
+M3    PASS  Container logs and pod inventory reach Log Analytics
+M4    PASS  Application Gateway access and WAF logs reach Log Analytics
+M5    PASS  The WAF log shows the blocked probes from test E5
+M6    PASS  Key Vault audit events reach Log Analytics
+M7    PASS  Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications
+N1    PASS  The app pod resolves the database names to private addresses and reaches their ports
+N2    PASS  Database servers and the MariaDB VM have no public access
+N3    PASS  The app connects to all five databases
+N4    PASS  MySQL refuses a connection without TLS
+N5    PASS  Migration and seeding run to completion on all five databases (the one-off job, run now)
+N6    PASS  MariaDB kept its stored procedures and triggers after migration
+S1    PASS  Terraform code is formatted (all roots and modules)
+S2    PASS  Terraform validate passes in all three roots
+S3    PASS  GitHub workflow files are valid YAML with the expected jobs
+S4    PASS  No secret value appears in the files git tracks (infra repo and manifests repo)
+X1    PASS  Capacity: the node can still schedule a pod that asks for 128 Mi of memory
+X2    PASS  Capacity: actual memory use leaves headroom (node under 85%)
+

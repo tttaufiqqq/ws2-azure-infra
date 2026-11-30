@@ -2,16 +2,15 @@ ID:      G2
 Title:   Self-heal: scaling the app to zero by hand is reverted by Argo CD, and the site comes back
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:34:23 (local time)
+Run at:  2026-11-30 10:26:09 (local time)
 ----------------------------------------------------------------------
 deployment.apps/shelter scaled
-scaled to 0 at 08:34:00
+scaled to 0 at 10:25:44
 [1] replicas=0
 [2] replicas=1
 restored by Argo CD after about 10 seconds
 Waiting for deployment "shelter" rollout to finish: 0 of 1 updated replicas are available...
 deployment "shelter" successfully rolled out
 --- how long was the public site unavailable? (single replica, so it is down while the pod restarts)
-[1] public site HTTP 502
-[2] public site HTTP 200
-site back at 200 about 8 seconds after the pod was ready
+[1] public site HTTP 200
+site back at 200 about 12 seconds after the pod was ready

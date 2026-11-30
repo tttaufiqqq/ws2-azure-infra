@@ -2,9 +2,9 @@ ID:      M4
 Title:   Application Gateway access and WAF logs reach Log Analytics
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:37:14 (local time)
+Run at:  2026-11-30 10:27:24 (local time)
 ----------------------------------------------------------------------
 Category                       TableName      Rows
 -----------------------------  -------------  ------
-ApplicationGatewayAccessLog    PrimaryResult  54
-ApplicationGatewayFirewallLog  PrimaryResult  37
+ApplicationGatewayAccessLog    PrimaryResult  163
+ApplicationGatewayFirewallLog  PrimaryResult  107

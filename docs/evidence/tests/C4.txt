@@ -1,0 +1,18 @@
+ID:      C4
+Title:   The federated credentials trust only this repository (immutable subject: main branch and pull requests)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:32:38 (local time)
+----------------------------------------------------------------------
+[
+  {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "name": "github-pull-request",
+    "subject": "repo:tttaufiqqq@<id>/ws2-azure-infra@<id>:pull_request"
+  },
+  {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "name": "github-main",
+    "subject": "repo:tttaufiqqq@<id>/ws2-azure-infra@<id>:ref:refs/heads/main"
+  }
+]

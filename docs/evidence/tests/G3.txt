@@ -2,7 +2,7 @@ ID:      G3
 Title:   The manifests Argo CD deploys come from the public repo, at the pushed revision
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:34:24 (local time)
+Run at:  2026-11-30 10:26:10 (local time)
 ----------------------------------------------------------------------
 https://github.com/tttaufiqqq/argocd-azure-ws2.git
 2295904c77e6c76cc337bfe387268ab9929de36d

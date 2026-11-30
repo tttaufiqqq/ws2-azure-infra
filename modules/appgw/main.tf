@@ -120,6 +120,30 @@ resource "azurerm_web_application_firewall_policy" "this" {
       type    = "OWASP"
       version = "3.2"
     }
+
+    # False positive found by testing in a real browser (test E10): Laravel's session
+    # and XSRF cookies are long random strings, and rule 942450 ("SQL hex encoding")
+    # blocks any request whose cookie happens to contain something like 0xab3.
+    # The exclusion is narrow: one rule, two named cookies. Everything else, including
+    # 942450 on query strings and form fields, still applies.
+    dynamic "exclusion" {
+      for_each = toset(var.waf_cookie_exclusions)
+      content {
+        match_variable          = "RequestCookieNames"
+        selector                = exclusion.value
+        selector_match_operator = "Equals"
+
+        excluded_rule_set {
+          type    = "OWASP"
+          version = "3.2"
+
+          rule_group {
+            rule_group_name = "REQUEST-942-APPLICATION-ATTACK-SQLI"
+            excluded_rules  = ["942450"]
+          }
+        }
+      }
+    }
   }
 
   # Only the listed client IPs get through; everyone else is blocked at the edge.

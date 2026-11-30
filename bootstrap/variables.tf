@@ -33,6 +33,19 @@ variable "tags" {
   }
 }
 
+variable "github_subject_prefix" {
+  type        = string
+  default     = null
+  description = <<-EOT
+    How GitHub starts the "subject" of its tokens. null = the classic form,
+    repo:<owner>/<name>. Newer accounts and repositories use the immutable form,
+    repo:<owner>@<owner id>/<name>@<repo id>, which a renamed or re-created
+    repository cannot imitate. Check which one yours uses with:
+      gh api repos/<owner>/<name>/actions/oidc/customization/sub
+    and copy sub_claim_prefix. A wrong value fails the login with AADSTS700213.
+  EOT
+}
+
 variable "github_repository" {
   type        = string
   default     = "tttaufiqqq/ws2-azure-infra"

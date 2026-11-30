@@ -2,7 +2,7 @@ ID:      M1
 Title:   Log Analytics workspace exists with the daily ingestion cap
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:36:31 (local time)
+Run at:  2026-11-30 10:27:16 (local time)
 ----------------------------------------------------------------------
 {
   "dailyCapGb": 1.0,

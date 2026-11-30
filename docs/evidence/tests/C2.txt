@@ -1,0 +1,11 @@
+ID:      C2
+Title:   The Terraform workflow passes: format, validate (3 roots) and a state-only plan of envs/dev
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:32:29 (local time)
+----------------------------------------------------------------------
+latest terraform.yml run: 46330944450  completed  success
+  job fmt and validate (envs/platform): success
+  job fmt and validate (bootstrap): success
+  job fmt and validate (envs/dev): success
+  job plan envs/dev (state only): success

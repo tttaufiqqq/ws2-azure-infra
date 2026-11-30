@@ -1,15 +1,23 @@
-# 0008. Azure Firewall Basic for egress, not Standard
+# 0008. Azure Firewall for egress: Standard SKU, with the API server's allow-list updated
 
-**Status:** accepted, 2026-11-28 (decisions 0001 to 0006 date from the build on 27 November 2026).
+**Status:** accepted, 2026-11-30 (revised after the first deployment; the first version chose the Basic SKU).
 
 ## Context
 
-Outbound traffic from the cluster should be restricted to what it needs, but the credit is limited.
+Outbound traffic from the cluster should be limited to what it needs. Two constraints from the subscription decided the design:
+
+- The credit is limited, so the cheaper Basic SKU (about $0.40 an hour against about $1.25) was the first choice.
+- A free-trial subscription allows **3 public IP addresses per region**. The Application Gateway uses one, the cluster's own outbound load balancer uses one, and the NAT gateway for the MariaDB VM uses one. Basic needs two more (a data address and a management address).
 
 ## Decision
 
-Azure Firewall Basic with a policy that allows the AKS FQDN tag and a short list of names. The node subnet's default route points at it.
+Azure Firewall **Standard**, which needs one address, with the NAT gateway switched off while the firewall is on. The cluster is created with user-defined routing from the start, so it never has an outbound address of its own. The SKU is a variable (`firewall_sku`).
+
+The firewall's public IP is added to the API server's authorized IP ranges. Once nodes leave through the firewall, that is the address the API server sees them from; without it the nodes cannot join and the cluster fails with `VMExtensionError_K8SAPIServerConnFail`.
 
 ## Consequences
 
-Basic costs about a third of Standard and still filters by FQDN. It has no TLS inspection or intrusion detection. The rules were derived from documentation and are untested here; the firewall log names anything denied.
+- Switching a running cluster to user-defined routing in place needs a temporary public IP, which the limit does not allow. The cluster has to be created that way (or replaced), so the firewall is a decision for the first deploy, not something to add later without recreating the cluster.
+- Standard costs about three times Basic. For a few hours of testing that is a few dollars.
+- Basic is possible only if the NAT gateway is off and the cluster is already on user-defined routing.
+- The allow-list was derived from documentation and tested ([Testing](../testing.md), group F). Anything the nodes need that is not on it fails; the firewall log names the denied name.

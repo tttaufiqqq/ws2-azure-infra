@@ -1,21 +1,19 @@
 ID:      N5
-Title:   Migration and seeding completed on all five databases (one-off job)
+Title:   Migration and seeding run to completion on all five databases (the one-off job, run now)
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:32:44 (local time)
+Run at:  2026-11-30 10:24:28 (local time)
 ----------------------------------------------------------------------
+job.batch/db-fresh-all created
+job.batch/db-fresh-all condition met
 NAME           STATUS     COMPLETIONS   DURATION   AGE
-db-fresh-all   Complete   1/1           27s        11m
-  Database\Seeders\RoleSeeder ..................................... 44 ms DONE  
-  Database\Seeders\UserSeeder .................................. 2,577 ms DONE  
-  Database\Seeders\ReportSeeder ................................ 3,660 ms DONE  
-  Database\Seeders\RescueSeeder .................................. 149 ms DONE  
-  Database\Seeders\CategorySeeder ................................. 25 ms DONE  
-  Database\Seeders\SectionSlotSeeder .............................. 65 ms DONE  
-  Database\Seeders\ClinicVetSeeder ................................ 20 ms DONE  
-  Database\Seeders\AnimalSeeder ................................ 6,424 ms DONE  
-  Database\Seeders\BookingSeeder ................................. 193 ms DONE  
-  Database\Seeders\AdoptionSeeder ................................. 72 ms DONE  
-  Database\Seeders\AnimalProfileSeeder ........................... 372 ms DONE  
+db-fresh-all   Complete   1/1           27s        28s
+--- last lines of the job log
+Cross-references: Shafiqah (Animals), Taufiq (Adopter Profiles)
+=================================
+  Database\Seeders\AnimalProfileSeeder ........................... 441 ms DONE  
+
+
 ✓ All databases have been refreshed successfully!
-1
+--- errors in the log (count)
+0

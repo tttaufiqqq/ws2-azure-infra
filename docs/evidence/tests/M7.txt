@@ -1,7 +1,24 @@
 ID:      M7
-Title:   Alerts and budget
-Result:  SKIP
-Note:    Needs alert_email in terraform.tfvars (a personal address, kept out of the repo). Not run.
-Run at:  2026-11-30 08:37:19 (local time)
+Title:   Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:27:35 (local time)
 ----------------------------------------------------------------------
-Needs alert_email in terraform.tfvars (a personal address, kept out of the repo). Not run.
+action group:
+{
+  "enabled": true,
+  "receivers": [
+    "owner"
+  ]
+}
+alert rules:
+  alert-ws2-dev-myw-mariadb-cpu  enabled=True  severity=2
+  alert-ws2-dev-myw-gateway-unhealthy  enabled=True  severity=1
+  alert-ws2-dev-myw-node-memory  enabled=True  severity=2
+  alert-ws2-dev-myw-node-cpu  enabled=True  severity=2
+budget notifications:
+  amount=100 timeGrain=Monthly
+  actual_GreaterThan_20.000000_Percent: 20% Actual enabled=True
+  actual_GreaterThan_50.000000_Percent: 50% Actual enabled=True
+  actual_GreaterThan_80.000000_Percent: 80% Actual enabled=True
+  forecasted_GreaterThan_100.000000_Percent: 100% Forecasted enabled=True

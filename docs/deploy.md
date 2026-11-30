@@ -279,9 +279,9 @@ The ToyyibPay secrets come back by themselves, because Terraform recreates them 
 
 After a full destroy, a new `apply` generates a new random suffix. Every name that contains it changes: the registry, Key Vault, database servers, photos account, and the identity's client ID. The manifests in `argocd-azure-ws2` hard-code those names, so update them from `terraform output` before Argo CD deploys, and push your images to the new registry.
 
-## 13. Layers added after the first build (written, not applied)
+## 13. Layers added after the first build (built and tested)
 
-The first build used the layers above. These were added afterwards as Terraform and have only been through `terraform validate`. Read the plan carefully the first time; a few things will need fixing.
+The first build used the layers above. These were added afterwards and deployed and tested on 30 November 2026 ([Testing](testing.md)). Read the plan before the first apply anyway.
 
 ### New values for `terraform.tfvars` (envs/dev)
 
@@ -289,10 +289,24 @@ The first build used the layers above. These were added afterwards as Terraform 
 alert_email     = "you@example.com"   # alerts and budget warnings; leave out for none
 budget_amount   = 100                 # monthly, in the billing currency; leave out for none
 ci_principal_id = "<bootstrap output ci_principal_id>"   # optional, after the CI identity exists
-# enable_firewall = false             # skip Azure Firewall (about $0.40 an hour)
+# enable_firewall = false             # skip Azure Firewall
+# enable_nat_gateway = false          # REQUIRED with the firewall on a free trial (3 public IPs per region)
+# firewall_sku = "Standard"           # the default; Basic needs a second public IP
 # enable_defender = false             # if the subscription refuses a Defender plan
 # allow_everyone  = true              # open the site to everyone instead of admin_ip only
 ```
+
+### Order for a free-trial subscription with the firewall
+
+A free-trial subscription allows 3 public IP addresses per region, and a running cluster cannot be switched to user-defined routing without a temporary fourth. So set these **before the first apply**, not afterwards:
+
+```hcl
+enable_firewall    = true
+enable_nat_gateway = false      # frees an address; the MariaDB VM only needs outbound access to install
+firewall_sku       = "Standard" # the default; Basic needs a second address
+```
+
+The cluster is then created with user-defined routing from the start, behind the firewall, and its API server allow-list includes the firewall's public IP. The first deploy behind the firewall found that the Argo CD chart pulls Redis from `ecr-public.aws.com`, which is on the allow-list now. If something else is denied, the firewall log (Log Analytics, `AZFWApplicationRule`, action *Deny*) names it.
 
 ### What changes in the order of work
 
@@ -310,6 +324,11 @@ ci_principal_id = "<bootstrap output ci_principal_id>"   # optional, after the C
 | Gateway cannot read its certificate | The vault must allow trusted Microsoft services (`bypass = AzureServices`, already set), and the identity needs *Key Vault Secrets User* |
 | Pods stay `ImagePullBackOff` or the node is `NotReady` after the firewall | Open the firewall log in Log Analytics (`AZFWApplicationRule`, action *Deny*) and add the denied name to `modules/firewall/main.tf` |
 | A legitimate request returns 403 from the gateway | WAF log (`ApplicationGatewayFirewallLog`). Set `waf_mode = "Detection"` to stop blocking while you tune |
+| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region (gateway, cluster, NAT gateway, firewall). Turn the NAT gateway off (`enable_nat_gateway = false`) and use `firewall_sku = "Standard"` (one IP) |
+| New nodes fail with `VMExtensionError_K8SAPIServerConnFail` after the firewall is on | The nodes now reach the API server from the firewall's public IP. It must be in `authorized_ip_ranges`; the code adds it |
+| Changing `outbound_type` on a running cluster fails with a public IP error | The in-place switch needs a temporary public IP. Create or replace the cluster with `enable_firewall = true` from the start |
+| A logged-in user gets 403 from the gateway, but `curl` works | WAF rule 942450 on a session cookie. The code excludes it for `laravel_session` and `XSRF-TOKEN`; for another cookie, add it to `waf_cookie_exclusions` |
+| A one-off job stays `Pending` with `Insufficient memory` | Memory is *reserved* by requests, not used. Check `kubectl describe node`; Container Insights reserves about 860 Mi. Lower requests (Argo CD's are in `argocd/values.yaml`) or run the job with a smaller request |
 | Container Insights makes the node run out of memory | The single node has little to spare; remove `log_analytics_workspace_id` from the `aks` module call |
 
 ### Destroy

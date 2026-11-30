@@ -2,11 +2,10 @@ ID:      M2
 Title:   Container Insights: the data collection rule is attached to the cluster and the agents run
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:37:04 (local time)
+Run at:  2026-11-30 10:27:21 (local time)
 ----------------------------------------------------------------------
-WARNING: The command requires the extension monitor-control-service. It will be installed first.
 Name
 --------------------------
 ContainerInsightsExtension
-ama-logs-rs-7f7cd776fc-5t26f                           2/2   Running   0     45m
-ama-logs-tr4kr                                         3/3   Running   0     45m
+ama-logs-jwwpp                                         3/3   Running   0     38m
+ama-logs-rs-7f7cd776fc-2nxnw                           2/2   Running   0     38m

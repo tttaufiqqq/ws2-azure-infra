@@ -2,7 +2,7 @@ ID:      A2
 Title:   A seeded animal photo is served by the app from private Blob Storage
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:34:25 (local time)
+Run at:  2026-11-30 10:26:11 (local time)
 ----------------------------------------------------------------------
 HTTP/1.1 200 OK
 Content-Type: image/jpeg

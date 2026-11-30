@@ -2,7 +2,7 @@ ID:      H2
 Title:   Azure Policy blocks creating a resource outside Malaysia West
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:38:45 (local time)
+Run at:  2026-11-30 10:30:22 (local time)
 ----------------------------------------------------------------------
 WARNING: [Coming breaking change] In the coming release, the default behavior will be changed as follows when sku is Standard and zone is not provided: For zonal regions, you will get a zone-redundant IP indicated by zones:["1","2","3"]; For non-zonal regions, you will get a non zone-redundant IP indicated by zones:null.
 ERROR: (RequestDisallowedByPolicy) Resource 'policy-test-eastus' was disallowed by policy. Policy identifiers: '[{"policyAssignment":{"name":"allowed-locations","id":"/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-network/providers/Microsoft.Authorization/policyAssignments/allowed-locations"},"policyDefinition":{"name":"Allowed locations","id":"/providers/Microsoft.Authorization/policyDefinitions/<guid>","version":"1.1.0"}}]'.

@@ -82,3 +82,17 @@ terraform state show <address>
 | The public address times out | Your IP is not the one allowed. Check `curl.exe -s https://checkip.amazonaws.com`, update `admin_ip` in `envs/platform/terraform.tfvars`, and apply again |
 | The report-form map shows `API KEY REQUIRED` | Third-party basemap tiles. The app now uses OpenStreetMap tiles (image `v4` and later) |
 | `db:check-connections` shows odd ports | The ports in that table are display text. The real ones are in the ConfigMap |
+
+## 9. Edge, firewall and capacity
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region | Count them with `az network list-usages -l <region>`; turn the NAT gateway off, use `firewall_sku = "Standard"` |
+| Nodes fail with `K8SAPIServerConnFail` after the firewall is on | The API server's authorized ranges do not include the firewall's public IP | Added by the code; check `authorized_ip_ranges` on the cluster |
+| Gateway returns 403 to a browser but not to `curl` | OWASP rule 942450 matched a random-looking session cookie | `waf_cookie_exclusions` (default: `laravel_session`, `XSRF-TOKEN`). Confirm in the WAF log: `AzureDiagnostics | where Category == 'ApplicationGatewayFirewallLog'` |
+| `AADSTS700213: No matching federated identity record` from GitHub Actions | The repository signs tokens with the immutable subject (`repo:<owner>@<id>/<repo>@<id>`) | Set `github_subject_prefix` in `bootstrap` to the `sub_claim_prefix` from `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` |
+| A pod stays `Pending`: `Insufficient memory`, though `kubectl top` shows free memory | The node's memory is reserved by requests, not used | `kubectl describe node` to see the reservation; lower requests |
+| `terraform plan` right after apply shows a change on `snet-postgres` | Azure adds a `Microsoft.Storage` service endpoint to the PostgreSQL subnet itself | Declared in `modules/network` |
+| `Invalid count argument ... cannot be determined until apply` | `count` or `for_each` depends on an ID that exists only after apply | Use a plain bool variable; `terraform validate` cannot catch this |
+| `Error acquiring the state lock` straight after a failed apply | A connection reset left the lock, or a second Terraform run started | Check the blob's lease; if `available`, run again |
+

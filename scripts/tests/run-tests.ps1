@@ -7,7 +7,7 @@
 # Needs: az (logged in), terraform and curl.exe in Windows; kubectl, openssl and
 # python3 in WSL. The environment must be deployed (docs/deploy.md).
 param(
-    [string[]]$Group = @('static', 'infra', 'data', 'identity', 'edge', 'gitops', 'app', 'capacity', 'monitoring', 'backup', 'hardening'),
+    [string[]]$Group = @('static', 'infra', 'data', 'identity', 'edge', 'gitops', 'app', 'capacity', 'monitoring', 'backup', 'hardening', 'ci'),   # add 'firewall' only after enable_firewall = true
     [string[]]$Only
 )
 
@@ -97,20 +97,20 @@ if ($Group -contains 'infra') {
         $want = 'Microsoft.ContainerService/managedClusters', 'Microsoft.DBforPostgreSQL/flexibleServers', 'Microsoft.DBforMySQL/flexibleServers',
         'Microsoft.Compute/virtualMachines', 'Microsoft.Network/applicationGateways', 'Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies',
         'Microsoft.KeyVault/vaults', 'Microsoft.Storage/storageAccounts', 'Microsoft.ContainerRegistry/registries', 'Microsoft.RecoveryServices/vaults',
-        'Microsoft.OperationalInsights/workspaces', 'Microsoft.Network/natGateways', 'Microsoft.Network/virtualNetworks', 'Microsoft.ManagedIdentity/userAssignedIdentities'
+        'Microsoft.OperationalInsights/workspaces', 'Microsoft.Network/azureFirewalls', 'Microsoft.Network/routeTables', 'Microsoft.Network/virtualNetworks', 'Microsoft.ManagedIdentity/userAssignedIdentities'
         foreach ($w in $want) { "{0,-6} {1}" -f $(if ($types -contains $w) { 'found' } else { 'MISSING' }), $w }
     } { param($o) $o -notmatch 'MISSING' }
 }
 
 # ============================================================================ data =====
 if ($Group -contains 'data') {
-    Test-Case 'N1' 'Pods resolve the three database names privately and reach their ports' {
-        Invoke-Wsl @"
-cd '$($Root -replace '\\','/' -replace '^C:','/mnt/c')'
-kubectl delete pod nettest -n default --ignore-not-found >/dev/null 2>&1
-kubectl run nettest --rm -i --restart=Never --image=nicolaka/netshoot --env SUFFIX=$suffix -- bash -c "`$(cat scripts/nettest.sh)" 2>&1
-"@
-    } { param($o) ($o -match 'psql-ws2-dev-myw-\w+\.postgres.*5432.*succeeded') -and ([regex]::Matches($o, 'succeeded')).Count -ge 3 -and $o -notmatch 'does not resolve' }
+    Test-Case 'N1' 'The app pod resolves the database names to private addresses and reaches their ports' {
+        # Run from inside the app pod (image from our own registry): no Docker Hub image is needed,
+        # so this still works once the egress firewall is on.
+        Invoke-Wsl (@'
+kubectl exec -n shelter deploy/shelter -c app -- php -r '$t=[["psql-ws2-dev-myw-__S__.postgres.database.azure.com",5432],["mysql-ws2-dev-myw-__S__.mysql.database.azure.com",3306],["10.20.5.4",3306]];foreach($t as [$h,$p]){$ip=gethostbyname($h);$ok=@fsockopen($h,$p,$en,$es,5);echo "== $h:$p\n  resolves to $ip\n  port $p: ".($ok?"OPEN":"CLOSED ($es)")."\n";if($ok){fclose($ok);}}' 2>&1
+'@ -replace '__S__', $suffix)
+    } { param($o) ([regex]::Matches($o, 'port \d+: OPEN')).Count -eq 3 -and ([regex]::Matches($o, 'resolves to 10\.20\.\d+\.\d+')).Count -eq 3 }
 
     Test-Case 'N2' 'Database servers and the MariaDB VM have no public access' {
         $pg = az postgres flexible-server show -g $rgD -n "psql-ws2-dev-myw-$suffix" --query 'network.publicNetworkAccess' -o tsv
@@ -129,9 +129,17 @@ kubectl exec -n shelter deploy/shelter -c app -- php -r '$h=getenv("DB1_HOST");$
 '@
     } { param($o) $o -match 'REFUSED' -and $o -match 'insecure transport' }
 
-    Test-Case 'N5' 'Migration and seeding completed on all five databases (one-off job)' {
-        Invoke-Wsl 'kubectl get job db-fresh-all -n shelter; kubectl logs -n shelter job/db-fresh-all 2>&1 | grep -E "Running migrations on|DONE|refreshed" | tail -12; kubectl logs -n shelter job/db-fresh-all 2>&1 | grep -ciE "error|exception|failed"'
-    } { param($o) $o -match 'Complete\s+1/1' -and $o -match 'All databases have been refreshed' }
+    Test-Case 'N5' 'Migration and seeding run to completion on all five databases (the one-off job, run now)' {
+        $m = ($manifests -replace '\\', '/') -replace '^([A-Za-z]):', { '/mnt/' + $_.Groups[1].Value.ToLower() }
+        Invoke-Wsl (@'
+kubectl delete job db-fresh-all -n shelter --ignore-not-found >/dev/null
+kubectl apply -f "__M__/jobs/db-fresh-all.yaml"
+kubectl wait --for=condition=complete job/db-fresh-all -n shelter --timeout=420s 2>&1 || true
+kubectl get job db-fresh-all -n shelter
+echo "--- last lines of the job log"; kubectl logs -n shelter job/db-fresh-all --tail=6
+echo "--- errors in the log (count)"; kubectl logs -n shelter job/db-fresh-all 2>&1 | grep -ciE "exception|fatal|SQLSTATE"
+'@ -replace '__M__', $m)
+    } { param($o) $o -match 'Complete\s+1/1' -and $o -match 'All databases have been refreshed' -and $o -match '(?s)errors in the log \(count\)\s*\r?\n?0' }
 
     Test-Case 'N6' 'MariaDB kept its stored procedures and triggers after migration' {
         $s = 'mariadb -N -e "SELECT CONCAT(''routines='',COUNT(*)) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=''booking''; SELECT CONCAT(''triggers='',COUNT(*)) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=''booking''; SELECT CONCAT(''tables='',COUNT(*)) FROM information_schema.TABLES WHERE TABLE_SCHEMA=''booking''"'
@@ -230,6 +238,15 @@ done
     Test-Case 'E8' 'No mixed content: the HTML references no http:// assets' {
         Invoke-Wsl "curl -sk https://$fqdn/ | grep -oE '(src|href|action)=\`"http://[^\`"]+\`"' | head; echo mixed-content-matches=`$(curl -sk https://$fqdn/ | grep -cE '(src|href|action)=\`"http://')"
     } { param($o) $o -match 'mixed-content-matches=0' }
+
+    Test-Case 'E10' 'WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)' {
+        # Laravel's session and XSRF cookies are long random strings. By chance they contain
+        # things like 0xab3, which OWASP rule 942450 reads as SQL hex encoding.
+        $cookieA = 'laravel_session=eyJpdiI6Ik0xZDBmZEFiQ0R4NDVhYjNjZGVmIn0%3D0xdeadbeef12ab; XSRF-TOKEN=eyJpdiI6IjB4YWJjMTIzIn0%3D0xcafe1234ff'
+        "login page with session cookies : " + (curl.exe -k -s -o NUL -w "HTTP %{http_code}" -H "Cookie: $cookieA" "$u/login")
+        "home page with session cookies  : " + (curl.exe -k -s -o NUL -w "HTTP %{http_code}" -H "Cookie: $cookieA" "$u/")
+        "the attack from E5 is still blocked: " + (curl.exe -k -s -o NUL -w "HTTP %{http_code}" -H "Cookie: $cookieA" ("$u/?id=" + [uri]::EscapeDataString("1' OR '1'='1")))
+    } { param($o) $o -match 'login page with session cookies : HTTP 200' -and $o -match 'home page with session cookies  : HTTP 200' -and $o -match 'still blocked: HTTP 403' }
 
     Test-Case 'E9' 'Only the allow-listed client IP can reach the site (rule configuration)' {
         $ip = $adminIp
@@ -363,9 +380,22 @@ if ($Group -contains 'monitoring') {
         az monitor log-analytics query -w $wsId --analytics-query "AzureDiagnostics | where ResourceProvider == 'MICROSOFT.KEYVAULT' and TimeGenerated > ago(3h) | summarize rows=count() by OperationName | top 6 by rows desc" -o table
     } { param($o) $o -match 'Secret|Certificate|Vault' }
 
-    Test-Case 'M7' 'Alerts and budget' {
-        'not created: no alert_email was set, so the action group, alert rules and budget are skipped by design'
-    } { param($o) $false } -Skip 'Needs alert_email in terraform.tfvars (a personal address, kept out of the repo). Not run.'
+    Test-Case 'M7' 'Alerts and budget exist: action group, four alert rules, and a budget with 20/50/80% and forecast notifications' {
+        "action group:"
+        az monitor action-group show -g $rgP -n ag-ws2-dev-myw --query '{receivers:emailReceivers[].name,enabled:enabled}' -o json
+        "alert rules:"
+        az monitor metrics alert list -g $rgP -o json | ConvertFrom-Json | ForEach-Object { "  {0}  enabled={1}  severity={2}" -f $_.name, $_.enabled, $_.severity }
+        "budget notifications:"
+        $u = "https://management.azure.com/subscriptions/$sub/providers/Microsoft.Consumption/budgets/budget-ws2-dev-myw?api-version=2023-05-01"
+        $bud = az rest --method get --url $u -o json 2>$null | ConvertFrom-Json
+        "  amount=$($bud.properties.amount) timeGrain=$($bud.properties.timeGrain)"
+        $bud.properties.notifications.PSObject.Properties | ForEach-Object { "  {0}: {1}% {2} enabled={3}" -f $_.Name, $_.Value.threshold, $_.Value.thresholdType, $_.Value.enabled }
+    } { param($o)
+        $rules = ([regex]::Matches($o, 'alert-ws2-dev-myw-\S+\s+enabled=True')).Count
+        $notes = ([regex]::Matches($o, '\d+(\.\d+)?%\s+(Actual|Forecasted)\s+enabled=True')).Count
+        ($o -match '"owner"') -and $rules -eq 4 -and $notes -eq 4 -and $o -match 'timeGrain=Monthly'
+    }
+
 }
 
 # ============================================================================ backup ===
@@ -397,9 +427,15 @@ if ($Group -contains 'backup') {
             if ($status -in 'Completed', 'Failed', 'CompletedWithWarnings', 'Cancelled') { break }
         }
         "final job status: $status"
-        "disks created by the restore:"
-        az disk list -g $rgD --query "[?contains(name,'mariadb')].{name:name,sizeGb:diskSizeGb,state:provisioningState}" -o table
-    } { param($o) $o -match 'final job status: Completed' -and $o -match 'restored|osdisk|datadisk|OsDisk|DataDisk|mariadb' }
+        $detail = az backup job show -g $rgD -v $v -n $job.name -o json 2>$null | Out-String | ConvertFrom-Json
+        "data transfer from the vault: " + (($detail.properties.extendedInfo.tasksList | Where-Object { $_.taskId -like '*Transfer*' } | ForEach-Object { $_.status }) -join ',')
+        $detail.properties.errorDetails | ForEach-Object { "warning: $($_.errorTitle): $($_.errorString)" }
+        "restored disks (name, size, state):"
+        az disk list -g $rgD -o json | ConvertFrom-Json | Where-Object { $_.name -like '*osdisk*' } | ForEach-Object { "  {0}  {1} GB  {2}" -f $_.name, $_.diskSizeGb, $_.provisioningState }
+    } { param($o)
+        $ok = ($o -match 'final job status: Completed(WithWarnings)?') -and ($o -match 'data transfer from the vault: Completed') -and ($o -match 'osdisk\S*\s+\d+ GB\s+Succeeded')
+        if ($ok -and $o -match 'quota') { 'data and OS disk restored; the generated VM template could not be validated because another VM would exceed the 4 vCPU quota (expected here)' } else { $ok }
+    }
 
     Test-Case 'B3' 'Logical dump of MariaDB works and keeps the stored procedures and triggers' {
         az vm run-command invoke -g $rgD -n $vm --command-id RunShellScript --scripts "@$Root\scripts\mariadb-dump.sh" --query 'value[0].message' -o tsv
@@ -441,7 +477,105 @@ if ($Group -contains 'hardening') {
         "--- left behind (should be empty):"; az network public-ip list -g $rgN --query "[?name=='policy-test-eastus'].name" -o tsv
     } { param($o) $o -match 'RequestDisallowedByPolicy|disallowed by policy' -and $o -notmatch "(?s)left behind.*policy-test-eastus\s*$" }
 
-    Test-Case 'H3' 'Defender for Cloud plans' { 'not enabled in this run' } { param($o) $false } -Skip 'enable_defender = false for this run; the first apply keeps it off in case the subscription refuses a plan.'
+    Test-Case 'H3' 'Microsoft Defender for Cloud: the Containers, Key Vault and Servers plans are on (the free trial accepts them)' {
+        az security pricing list -o json 2>$null | ConvertFrom-Json | ForEach-Object { $_.value } | Where-Object { $_.name -in 'Containers', 'KeyVaults', 'VirtualMachines' } | ForEach-Object { "{0,-16} tier={1}  subPlan={2}" -f $_.name, $_.pricingTier, $_.subPlan }
+    } { param($o) ([regex]::Matches($o, 'tier=Standard')).Count -eq 3 }
+}
+
+# ============================================================================ firewall =
+# Run only after `enable_firewall = true` has been applied (docs/deploy.md section 13).
+if ($Group -contains 'firewall') {
+    # Runs a HEAD request from inside the app pod, so the traffic leaves the cluster like the app's own would.
+    $phpTemplate = @'
+kubectl exec -n shelter deploy/shelter -c app -- php -r '$c=stream_context_create(["http"=>["timeout"=>12,"method"=>"HEAD"]]);$h=@get_headers("__URL__",0,$c);echo $h?"REACHED ".$h[0]:"BLOCKED (no answer)";' 2>&1
+'@
+    function Get-PodRequest([string]$url) { $phpTemplate -replace '__URL__', $url }
+
+    Test-Case 'F1' 'The cluster switched to user-defined routing and is healthy' {
+        az aks show -g $rgP -n $aks --query '{state:provisioningState,outboundType:networkProfile.outboundType}' -o json
+        Invoke-Wsl 'kubectl get nodes --no-headers'
+    } { param($o) $o -match '"outboundType": "userDefinedRouting"' -and $o -match '"state": "Succeeded"' -and $o -match '\sReady\s' }
+
+    Test-Case 'F2' 'The node subnet sends 0.0.0.0/0 to the firewall''s private IP' {
+        $rt = az network route-table show -g $rgN -n rt-ws2-dev-myw-aks --query 'routes[].{name:name,prefix:addressPrefix,hop:nextHopType,ip:nextHopIpAddress}' -o json
+        $rt
+        $fw = az network firewall show -g $rgN -n fw-ws2-dev-myw --query 'ipConfigurations[0].privateIPAddress' -o tsv
+        "firewall private IP: $fw"
+        "route matches firewall: " + [bool](($rt -join ' ') -match [regex]::Escape($fw))
+    } { param($o) $o -match 'VirtualAppliance' -and $o -match 'route matches firewall: True' }
+
+    foreach ($t in @(@('F3a', 'https://github.com'), @('F3b', 'https://login.microsoftonline.com'), @('F3c', 'https://dev.toyyibpay.com'))) {
+        $id = $t[0]; $url = $t[1]
+        Test-Case $id "Allowed destination is reachable from a pod: $url" {
+            Invoke-Wsl (Get-PodRequest $url)
+        } { param($o) $o -match 'REACHED HTTP' }
+    }
+
+    foreach ($t in @(@('F4a', 'https://example.com'), @('F4b', 'https://www.bing.com'), @('F4c', 'https://api.ipify.org'))) {
+        $id = $t[0]; $url = $t[1]
+        Test-Case $id "Destination not on the list is blocked from a pod: $url" {
+            Invoke-Wsl (Get-PodRequest $url)
+        } { param($o) $o -match 'BLOCKED' }
+    }
+
+    Test-Case 'F5' 'The public site still works through the gateway and the backend is Healthy' {
+        curl.exe -k -s -o NUL -w "home page HTTP %{http_code}`n" "https://$fqdn/"
+        curl.exe -k -s -o NUL -w "photo      HTTP %{http_code}`n" "https://$fqdn/media/animal_images/cat1.jpg"
+        az network application-gateway show-backend-health -g $rgN -n agw-ws2-dev-myw --query 'backendAddressPools[].backendHttpSettingsCollection[].servers[].health' -o tsv
+        Invoke-Wsl 'kubectl exec -n shelter deploy/shelter -c app -- php artisan db:check-connections 2>&1 | grep -E "Connection Summary"'
+    } { param($o) $o -match 'home page HTTP 200' -and $o -match 'photo\s+HTTP 200' -and $o -match 'Healthy' -and $o -match '5/5' }
+
+    Test-Case 'F6' 'Image pulls: an image from an allowed registry starts, one from Docker Hub cannot be pulled' {
+        Invoke-Wsl @'
+kubectl delete pod pull-allowed pull-denied -n shelter --ignore-not-found >/dev/null 2>&1
+kubectl run pull-allowed -n shelter --restart=Never --image=mcr.microsoft.com/azurelinux/busybox:1.36 --command -- sleep 30 >/dev/null
+kubectl run pull-denied  -n shelter --restart=Never --image=docker.io/library/nginx:1.27-alpine >/dev/null
+sleep 75
+echo "== allowed: mcr.microsoft.com"; kubectl get pod pull-allowed -n shelter --no-headers
+echo "== not on the list: docker.io";  kubectl get pod pull-denied -n shelter --no-headers
+kubectl describe pod pull-denied -n shelter | grep -E "Failed|ErrImagePull|ImagePullBackOff" | head -2
+kubectl delete pod pull-allowed pull-denied -n shelter --ignore-not-found >/dev/null 2>&1
+'@
+    } { param($o) $o -match 'pull-allowed\s+\d/\d\s+(Running|Completed)' -and $o -match 'pull-denied\s+\d/\d\s+(ErrImagePull|ImagePullBackOff)' }
+
+    Test-Case 'F7' 'The firewall log records the denied requests from test F4' {
+        $wsId = az monitor log-analytics workspace show -g $rgP -n log-ws2-dev-myw --query customerId -o tsv
+        az monitor log-analytics query -w $wsId --analytics-query "AZFWApplicationRule | where TimeGenerated > ago(2h) and Action == 'Deny' | summarize denied=count() by Fqdn | top 8 by denied desc" -o table
+    } { param($o) $o -match 'example\.com|bing\.com|ipify' }
+}
+
+# ============================================================================ ci =======
+# Needs the repository variables from bootstrap's output, and one run of each workflow:
+#   gh workflow run terraform.yml --ref main
+#   gh workflow run image.yml --ref main -f tag=ci-test -f app_ref=main
+if ($Group -contains 'ci') {
+    $repoSlug = 'tttaufiqqq/ws2-azure-infra'
+    function Get-LastRun([string]$wf) { (gh run list --repo $repoSlug --workflow $wf --status completed --limit 1 --json databaseId,conclusion,headSha -o json 2>$null) }
+
+    Test-Case 'C1' 'GitHub Actions signs in to Azure with OIDC and pushes an image to the registry (no stored credential)' {
+        $r = gh run list --repo $repoSlug --workflow image.yml --limit 1 --json databaseId,conclusion,status | ConvertFrom-Json
+        "latest image.yml run: $($r[0].databaseId)  $($r[0].status)  $($r[0].conclusion)"
+        gh run view $r[0].databaseId --repo $repoSlug --json jobs --jq '.jobs[] | "  job \(.name): \(.conclusion)"'
+        "tags in the registry for shelter-app:"
+        az acr repository show-tags -n $acr --repository shelter-app -o tsv
+        "repository secrets that hold an Azure credential: " + @(gh secret list --repo $repoSlug --json name --jq '.[].name' | Where-Object { $_ -match 'AZURE|CLIENT_SECRET|ACR' }).Count
+    } { param($o) $o -match 'completed\s+success' -and $o -match '(?m)^ci-test\s*$' -and $o -match 'hold an Azure credential: 0' }
+
+    Test-Case 'C2' 'The Terraform workflow passes: format, validate (3 roots) and a state-only plan of envs/dev' {
+        $r = gh run list --repo $repoSlug --workflow terraform.yml --limit 1 --json databaseId,conclusion,status | ConvertFrom-Json
+        "latest terraform.yml run: $($r[0].databaseId)  $($r[0].status)  $($r[0].conclusion)"
+        gh run view $r[0].databaseId --repo $repoSlug --json jobs --jq '.jobs[] | "  job \(.name): \(.conclusion)"'
+    } { param($o) $o -match 'completed\s+success' -and ([regex]::Matches($o, 'job .*: success')).Count -ge 4 }
+
+    Test-Case 'C3' 'The CI identity can read and plan but not change anything: no Contributor or Owner' {
+        $ciPrincipal = (terraform "-chdir=$Root\bootstrap" output -raw ci_principal_id)
+        az role assignment list --assignee $ciPrincipal --all --query '[].{role:roleDefinitionName,scope:scope}' -o json | ForEach-Object { $_ -replace '/subscriptions/[0-9a-f-]+', '/subscriptions/<id>' }
+        "roles: " + ((az role assignment list --assignee $ciPrincipal --all --query '[].roleDefinitionName' -o tsv) -join ', ')
+    } { param($o) $o -match 'Reader' -and $o -match 'Storage Blob Data Contributor' -and $o -match 'AcrPush' -and -not ((([regex]::Match($o, 'roles: (.*)')).Groups[1].Value.Trim() -split ', ') | Where-Object { $_ -in 'Contributor', 'Owner', 'User Access Administrator' }) }
+
+    Test-Case 'C4' 'The federated credentials trust only this repository (immutable subject: main branch and pull requests)' {
+        az identity federated-credential list -g rg-ws2-dev-myw-tfstate --identity-name id-ws2-dev-myw-ci --query '[].{name:name,subject:subject,issuer:issuer}' -o json | ForEach-Object { $_ -replace '@\d+', '@<id>' }
+    } { param($o) $o -match 'token.actions.githubusercontent.com' -and $o -match 'ws2-azure-infra@<id>:ref:refs/heads/main' -and $o -match 'pull_request' }
 }
 
 $rows = @(Get-Content $script:ResultsFile -ErrorAction SilentlyContinue)

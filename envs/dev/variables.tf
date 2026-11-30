@@ -124,6 +124,12 @@ variable "budget_amount" {
   description = "Monthly budget (billing currency) for the budget alert. null = no budget."
 }
 
+variable "firewall_sku" {
+  type        = string
+  default     = "Standard"
+  description = "Standard needs 1 public IP (about $1.25 an hour); Basic needs 2 (about $0.40). The free trial allows 3 per region in total, so Basic only fits with the NAT gateway off AND the cluster already on user-defined routing."
+}
+
 variable "enable_firewall" {
   type        = bool
   default     = true

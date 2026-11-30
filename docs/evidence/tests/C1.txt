@@ -1,0 +1,12 @@
+ID:      C1
+Title:   GitHub Actions signs in to Azure with OIDC and pushes an image to the registry (no stored credential)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:32:26 (local time)
+----------------------------------------------------------------------
+latest image.yml run: 46330665963  completed  success
+  job build: success
+tags in the registry for shelter-app:
+ci-test
+v4
+repository secrets that hold an Azure credential: 0

@@ -2,6 +2,6 @@ ID:      E2
 Title:   HTTP is redirected to HTTPS (permanent)
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:33:40 (local time)
+Run at:  2026-11-30 10:25:22 (local time)
 ----------------------------------------------------------------------
 HTTP 301  ->  https://ws2-shelter-rmgn.malaysiawest.cloudapp.azure.com/login

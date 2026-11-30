@@ -63,3 +63,9 @@ variable "log_analytics_workspace_id" {
   default     = null
   description = "If set, access and WAF logs go here."
 }
+
+variable "waf_cookie_exclusions" {
+  type        = list(string)
+  default     = ["laravel_session", "XSRF-TOKEN"]
+  description = "Cookie names excluded from WAF rule 942450 (SQL hex encoding), which fires on random-looking cookie values. See test E10."
+}

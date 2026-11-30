@@ -1,0 +1,15 @@
+ID:      F7
+Title:   The firewall log records the denied requests from test F4
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:32:18 (local time)
+----------------------------------------------------------------------
+Fqdn                  TableName      Denied
+--------------------  -------------  --------
+ecr-public.aws.com    PrimaryResult  30
+registry-1.docker.io  PrimaryResult  20
+cdn.fwupd.org         PrimaryResult  3
+www.bing.com          PrimaryResult  2
+example.com           PrimaryResult  2
+api.ipify.org         PrimaryResult  2
+motd.ubuntu.com       PrimaryResult  1

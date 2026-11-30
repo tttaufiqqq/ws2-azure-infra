@@ -1,0 +1,9 @@
+ID:      E10 (run BEFORE the exclusion was added)
+Title:   WAF false positive: a browser holding Laravel session cookies is not blocked (cookie values that look like hex)
+Result:  FAIL
+Note:    
+Run at:  2026-11-30 08:57:44 (local time)
+----------------------------------------------------------------------
+login page with session cookies : HTTP 403
+home page with session cookies  : HTTP 403
+the attack from E5 is still blocked: HTTP 403

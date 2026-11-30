@@ -2,7 +2,7 @@ ID:      E5
 Title:   WAF: normal requests pass, SQL injection and XSS probes are blocked
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:33:41 (local time)
+Run at:  2026-11-30 10:25:24 (local time)
 ----------------------------------------------------------------------
 normal request   : HTTP 200
 SQL injection    : HTTP 403

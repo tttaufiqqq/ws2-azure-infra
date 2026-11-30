@@ -2,23 +2,23 @@
 
 This article lists the original build phases and records what happened to each. The plan was written for a full production-style landing zone. The first build (27 November 2026) was on a free-trial subscription (4 vCPU quota, $133 credit), so some phases were done in a smaller form and some were not built.
 
-> [!IMPORTANT]
-> After the first build, more of the plan was **written as Terraform and validated (`terraform validate`), but not applied**: the edge, monitoring, backup, firewall, hardening and CI. "Written" below means exactly that. Nothing marked *written* has been run against Azure.
+> [!NOTE]
+> The layers added after the first build (edge, monitoring, backup, firewall, hardening, CI) were deployed and tested on 30 November 2026. The tests, what they found and what was not tested are in [Testing](testing.md).
 
 ## 1. Status by phase
 
 | Phase | Planned | What was done | Status |
 |---|---|---|---|
 | 0. Prep | Quota and SKU checks, tools, naming | Quota and SKU checks in five regions; Malaysia West chosen; tools split between PowerShell and WSL | Done |
-| 1. Foundation | Remote state, resource groups, GitHub OIDC, plan on pull request | Remote state with versioning and Entra ID auth; one resource group per layer. **Written, not run:** an OIDC identity for GitHub Actions (`bootstrap/ci.tf`), a workflow that checks every root and shows a state-only plan on pull requests, and a manual image-build workflow (`.github/workflows`) | Written, not run |
+| 1. Foundation | Remote state, resource groups, GitHub OIDC, plan on pull request | Remote state with versioning and Entra ID auth; one resource group per layer. **Built and tested:** an OIDC identity for GitHub Actions (`bootstrap/ci.tf`), a workflow that checks every root and shows a state-only plan on pull requests, and a manual image-build workflow (`.github/workflows`) | Done |
 | 2. Network | Hub and spoke, NSGs, peering, private DNS, Bastion, runner VM | **One VNet** with delegated subnets, NSGs on the VM and gateway subnets, a NAT gateway and private DNS zones. No hub, Bastion or runner (the 4 vCPU quota has no room for one) | Smaller form |
-| 3. Shared services | ACR, Key Vault, Log Analytics, storage, Recovery Services Vault, private endpoints | ACR (Basic), Key Vault with a firewall, two storage accounts. **Written, not run:** Log Analytics with Container Insights, a Recovery Services vault. **No private endpoints** (service endpoints and firewalls instead) | Partly, more written |
+| 3. Shared services | ACR, Key Vault, Log Analytics, storage, Recovery Services Vault, private endpoints | ACR (Basic), Key Vault with a firewall, two storage accounts. **Built and tested:** Log Analytics with Container Insights, a Recovery Services vault. **No private endpoints** (service endpoints and firewalls instead) | Partly |
 | 4. Data | PostgreSQL, MySQL, MariaDB VM, schemas, the 343 tests | All three engines running; the five databases migrated and seeded; the app connects to all five. **The 343 tests were not run** | Done, tests not run |
 | 5. Compute | Private AKS, node pools, Workload Identity, Key Vault CSI, Argo CD, ported manifests | AKS with **one node and a public API restricted to one IP**, Workload Identity, Key Vault CSI, Argo CD installed with Terraform (`envs/platform`), manifests in their own repo, an image built from a new Dockerfile | Done, smaller form |
-| 6. Edge | App Gateway for Containers, Front Door Premium and WAF | Built and tested: a plain load balancer on plain HTTP. **Written, not run:** Application Gateway WAF_v2 with a Key Vault certificate, OWASP 3.2 in Prevention mode and a client IP allow-list (`modules/appgw`). Front Door is refused on free trials | Written, not run |
-| 7. Hardening | Firewall egress, monitoring, alerts, Defender, Policy | **Written, not run:** Azure Firewall Basic with an FQDN allow-list and a default route from the node subnet, alerts and a budget, Defender plans, two policy assignments (`modules/firewall`, `monitoring`, `hardening`) | Written, not run |
+| 6. Edge | App Gateway for Containers, Front Door Premium and WAF | Built and tested: a plain load balancer on plain HTTP. **Built and tested:** Application Gateway WAF_v2 with a Key Vault certificate, OWASP 3.2 in Prevention mode, a client IP allow-list and a narrow cookie exclusion found by testing (`modules/appgw`). Front Door is refused on free trials | Done |
+| 7. Hardening | Firewall egress, monitoring, alerts, Defender, Policy | **Built and tested:** Azure Firewall (Standard: Basic needs a second public IP, which the free trial's limit of 3 does not allow) with an FQDN allow-list and a default route from the node subnet, alerts and a budget, Defender plans, two policy assignments (`modules/firewall`, `monitoring`, `hardening`) | Done |
 | 8. Images to Blob | Storage module, Laravel Azure disk, migration from Cloudinary | Done, with a different delivery design: the app streams the photos instead of Front Door serving them | Done |
-| 9. Resilience | Reconciliation job, restore drill, destroy and rebuild | **Written, not run:** daily VM backup, `scripts/mariadb-dump.sh`, and the [restore drill](restore-drill.md). A destroy was done; a rebuild was not. **No reconciliation job** | Partly |
+| 9. Resilience | Reconciliation job, restore drill, destroy and rebuild | **Built and tested:** daily VM backup, `scripts/mariadb-dump.sh`, and the [restore drill](restore-drill.md). A destroy and a rebuild were both done. The dump and its restore, and an Azure Backup restore to disks, were tested; a whole-VM restore is blocked by the vCPU quota. **No reconciliation job** | Partly |
 | 10. Portfolio | README, diagrams, ADRs, runbooks, evidence | README and docs rewritten, an as-deployed diagram, explainers, [ten ADRs](adr/README.md), and [screenshots](evidence/README.md) | Done |
 
 ## 2. Why the plan changed
@@ -33,11 +33,11 @@ This article lists the original build phases and records what happened to each. 
 
 In rough order of value:
 
-1. **Apply and test what was written.** The edge, firewall, monitoring, backup, hardening and CI have only been validated. Expect fixes: the firewall rules in particular come from documentation and may be missing a name.
-2. **Run the app's test suite** against copies of the five databases. The tests were not run, and running them against the live databases would be destructive, so they need their own databases.
-3. **The reconciliation job** that checks the cross-database rules the app enforces in code. Not written.
-4. **Five database servers** instead of three, by splitting the MySQL module call. Not written.
-5. **Private endpoints** for Key Vault, Storage and the registry, and a **private AKS API**. Both need a runner inside the network, which the 4 vCPU quota cannot hold while the cluster and the MariaDB VM are running.
+1. **The app's own test suite** (343 tests) against scratch copies of the five databases. Running it against the live ones would destroy their data.
+2. **The reconciliation job** that checks the cross-database rules the app enforces in code. Not written.
+3. **Five database servers** instead of three, by splitting the MySQL module call. Not written.
+4. **Failure and load tests:** a database server or the node going down, and traffic. Not attempted.
+5. **A self-hosted runner in the VNet**, which would allow a full (refreshed) Terraform plan in CI, private endpoints and a private AKS API. The 4 vCPU quota has no room for one.
 6. **A trusted certificate.** The gateway's certificate is self-issued. A trusted one needs a domain of your own.
 
 ## 4. Why this order

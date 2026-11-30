@@ -2,11 +2,11 @@ ID:      X1
 Title:   Capacity: the node can still schedule a pod that asks for 128 Mi of memory
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:35:25 (local time)
+Run at:  2026-11-30 10:27:11 (local time)
 ----------------------------------------------------------------------
-captest   1/1   Running   0     26s
+captest   1/1   Running   0     25s
 --- memory requests on the node
   Resource           Requests      Limits
   --------           --------      ------
   cpu                1761m (92%)   13442m (707%)
-aks-system-36288915-vmss000000   299m   15%   2068Mi   74%   
+aks-system-10133730-vmss000000   258m   13%   2171Mi   77%   

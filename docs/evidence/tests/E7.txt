@@ -2,7 +2,7 @@ ID:      E7
 Title:   WAF policy: enabled, Prevention mode, OWASP 3.2, client allow-list rule present
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:33:56 (local time)
+Run at:  2026-11-30 10:25:40 (local time)
 ----------------------------------------------------------------------
 {
   "customRules": [

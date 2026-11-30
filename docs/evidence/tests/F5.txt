@@ -1,0 +1,10 @@
+ID:      F5
+Title:   The public site still works through the gateway and the backend is Healthy
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:30:54 (local time)
+----------------------------------------------------------------------
+home page HTTP 200
+photo      HTTP 200
+Healthy
+📊 Connection Summary: 5/5 databases online

@@ -13,6 +13,10 @@
 # workflow gets AcrPush on the registry from envs/dev (ci_principal_id).
 ###############################################################################
 
+locals {
+  subject_prefix = coalesce(var.github_subject_prefix, "repo:${var.github_repository}")
+}
+
 resource "azurerm_user_assigned_identity" "ci" {
   count               = var.github_repository == null ? 0 : 1
   name                = "id-${var.project}-${var.environment}-${var.region_code}-ci"
@@ -28,7 +32,7 @@ resource "azurerm_federated_identity_credential" "main_branch" {
   user_assigned_identity_id = azurerm_user_assigned_identity.ci[0].id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_repository}:ref:refs/heads/main"
+  subject                   = "${local.subject_prefix}:ref:refs/heads/main"
 }
 
 resource "azurerm_federated_identity_credential" "pull_request" {
@@ -37,7 +41,7 @@ resource "azurerm_federated_identity_credential" "pull_request" {
   user_assigned_identity_id = azurerm_user_assigned_identity.ci[0].id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_repository}:pull_request"
+  subject                   = "${local.subject_prefix}:pull_request"
 }
 
 resource "azurerm_role_assignment" "ci_reader" {

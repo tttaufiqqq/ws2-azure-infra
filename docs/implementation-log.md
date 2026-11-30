@@ -185,6 +185,25 @@ The ToyyibPay sandbox key and category were added to Key Vault after the pods we
 
 A rebuild from scratch after the destroy (the destroy itself worked, and is recorded above), backup and restore, any failure of a database or the node, and the app's automated test suite.
 
+## 7. The second build: the added layers, deployed and tested (30 November 2026)
+
+The environment was rebuilt with the layers written after the first build: the Application Gateway WAF, monitoring, backup, the egress firewall, policy and Defender, and GitHub Actions. Then every claim was turned into a test ([Testing](testing.md)): 70 tests, with the output of each saved as evidence.
+
+| Step | What happened |
+|---|---|
+| 1 | `terraform plan` failed before anything was created: four modules decided what to build from a value that does not exist until apply. Fixed with plain switches. |
+| 2 | `envs/dev` applied: 78 resources, no errors. `envs/platform` applied: 4. |
+| 3 | The new cluster had no room for the migration job: the node's memory was 98% *reserved*. Container Insights reserves about 860 Mi, and Argo CD asked for four times what it uses. Argo CD's requests were lowered. |
+| 4 | The first test run: 28 of 39 passed. Several of the failures were bugs in the tests themselves; the real ones were the PostgreSQL subnet drift and the memory reservation. |
+| 5 | GitHub Actions could not sign in to Azure: this repository uses an immutable OIDC subject. Fixed in `bootstrap`; both workflows then passed. |
+| 6 | A browser screenshot of `/login` showed a 403 from the WAF, though `curl` had passed every test. The WAF log named rule 942450 matching Laravel's session cookie. Reproduced as a failing test (E10), fixed with a narrow exclusion. |
+| 7 | The firewall failed to create: a free-trial subscription allows 3 public IPs per region. It was changed to the Standard SKU (one IP) with the NAT gateway off. |
+| 8 | Switching the running cluster to user-defined routing failed: it needs a temporary fourth public IP. The cluster was replaced instead, which exposed two more things: the API server's allow-list must include the firewall's public IP, and one image registry (`ecr-public.aws.com`) was missing from the firewall's list. |
+| 9 | Alerts, the budget and Defender were applied with a placeholder address on a reserved example domain; all three were then checked. |
+| 10 | A final run of every test against the final environment. |
+
+The nine findings, and the bugs in the tests, are in [Testing](testing.md#what-testing-found).
+
 ## 6. Evidence by step
 
 Screenshots taken while building, in the order they were made. All of them are listed, with captions, in the [evidence index](evidence/README.md).

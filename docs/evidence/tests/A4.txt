@@ -2,8 +2,8 @@ ID:      A4
 Title:   The scheduler pod is running and the app has no restarts
 Result:  PASS
 Note:    
-Run at:  2026-11-30 08:34:26 (local time)
+Run at:  2026-11-30 10:26:12 (local time)
 ----------------------------------------------------------------------
-db-fresh-all-jtkxd                   0/1   Completed   0     13m
-shelter-6d6b6f84f8-rpd76             2/2   Running     0     25s
-shelter-scheduler-7999699d84-4cx42   1/1   Running     0     23m
+db-fresh-all-qc4f2                   0/1   Completed   0     2m12s
+shelter-6d6b6f84f8-tnbnh             2/2   Running     0     27s
+shelter-scheduler-7999699d84-6smxw   1/1   Running     0     21m

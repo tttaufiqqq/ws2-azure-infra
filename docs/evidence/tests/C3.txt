@@ -1,0 +1,21 @@
+ID:      C3
+Title:   The CI identity can read and plan but not change anything: no Contributor or Owner
+Result:  PASS
+Note:    
+Run at:  2026-11-30 10:32:36 (local time)
+----------------------------------------------------------------------
+[
+  {
+    "role": "Reader",
+    "scope": "/subscriptions/<id>"
+  },
+  {
+    "role": "Storage Blob Data Contributor",
+    "scope": "/subscriptions/<id>/resourceGroups/rg-ws2-dev-myw-tfstate/providers/Microsoft.Storage/storageAccounts/stws2tfmywl0fp"
+  },
+  {
+    "role": "AcrPush",
+    "scope": "/subscriptions/<id>/resourceGroups/rg-ws2-dev-myw-platform/providers/Microsoft.ContainerRegistry/registries/acrws2devmywrmgn"
+  }
+]
+roles: Reader, Storage Blob Data Contributor, AcrPush
