@@ -1,0 +1,21 @@
+ID:      N3
+Title:   The app connects to all five databases
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:32:43 (local time)
+----------------------------------------------------------------------
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║              DISTRIBUTED DATABASE CONNECTION STATUS                        ║
+╠════════════════════════════════════════════════════════════════════════════╣
+║ ✓ USERS  Taufiq (PostgreSQL)  User Management           Port: 5432  ║
+║ ✓ REPORTING Eilya (MySQL)        Stray Reporting           Port: 3306  ║
+║ ✓ ANIMALS Shafiqah (MySQL)     Animal Management         Port: 3306  ║
+║ ✓ SHELTER Atiqah (MySQL)       Shelter Management        Port: 3306  ║
+║ ✓ BOOKING Danish (MariaDB)     Booking & Adoption        Port: 3306  ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📊 Connection Summary: 5/5 databases online
+
+✓ All databases connected successfully!
+

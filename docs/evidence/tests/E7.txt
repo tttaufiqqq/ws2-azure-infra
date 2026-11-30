@@ -1,0 +1,22 @@
+ID:      E7
+Title:   WAF policy: enabled, Prevention mode, OWASP 3.2, client allow-list rule present
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:56 (local time)
+----------------------------------------------------------------------
+{
+  "customRules": [
+    {
+      "action": "Block",
+      "name": "BlockOutsideAllowList"
+    }
+  ],
+  "mode": "Prevention",
+  "ruleSet": [
+    {
+      "type": "OWASP",
+      "version": "3.2"
+    }
+  ],
+  "state": "Enabled"
+}

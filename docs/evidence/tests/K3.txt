@@ -1,0 +1,15 @@
+ID:      K3
+Title:   Workload Identity: the pod gets Azure identity variables and a token file, no stored credential
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:25 (local time)
+----------------------------------------------------------------------
+AZURE_STORAGE_CONTAINER=<set>
+AZURE_CLIENT_ID=<set>
+AZURE_STORAGE_ACCOUNT=<set>
+AZURE_FEDERATED_TOKEN_FILE=<set>
+AZURE_TENANT_ID=<set>
+total 0
+lrwxrwxrwx    1 root     root            27 Nov 30 00:25 azure-identity-token -> ..data/azure-identity-token
+0
+command terminated with exit code 1

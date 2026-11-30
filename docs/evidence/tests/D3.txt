@@ -1,0 +1,10 @@
+ID:      D3
+Title:   Every resource in the project resource groups reports Succeeded
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:32:23 (local time)
+----------------------------------------------------------------------
+rg-ws2-dev-myw-network                             1 resources, not Succeeded: 0
+rg-ws2-dev-myw-data                                1 resources, not Succeeded: 0
+rg-ws2-dev-myw-platform                            1 resources, not Succeeded: 0
+MC_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest   1 resources, not Succeeded: 0

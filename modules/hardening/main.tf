@@ -22,13 +22,13 @@ data "azurerm_policy_definition" "allowed_locations" {
   display_name = "Allowed locations"
 }
 
-data "azurerm_policy_definition" "require_tag" {
-  display_name = "Require a tag on resources"
-}
-
 data "azurerm_policy_definition" "storage_network" {
   display_name = "Storage accounts should restrict network access"
 }
+
+# Not included on purpose: "Require a tag on resources". It denies creation of any
+# untagged resource, and some resources Terraform creates (a backup policy, for
+# example) cannot carry tags, so it could make part of an apply fail.
 
 # --- Assignments, one set per resource group --------------------------------------------
 resource "azurerm_resource_group_policy_assignment" "allowed_locations" {
@@ -40,18 +40,6 @@ resource "azurerm_resource_group_policy_assignment" "allowed_locations" {
 
   parameters = jsonencode({
     listOfAllowedLocations = { value = [var.location] }
-  })
-}
-
-resource "azurerm_resource_group_policy_assignment" "require_tag" {
-  for_each             = var.resource_group_ids
-  name                 = "require-project-tag"
-  resource_group_id    = each.value
-  policy_definition_id = data.azurerm_policy_definition.require_tag.id
-  description          = "Every resource must carry the project tag, so cost can be traced."
-
-  parameters = jsonencode({
-    tagName = { value = "project" }
   })
 }
 

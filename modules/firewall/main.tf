@@ -255,7 +255,7 @@ resource "azurerm_subnet_route_table_association" "aks" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "this" {
-  count                          = var.log_analytics_workspace_id == null ? 0 : 1
+  count                          = var.enable_diagnostics ? 1 : 0
   name                           = "to-log-analytics"
   target_resource_id             = azurerm_firewall.this.id
   log_analytics_workspace_id     = var.log_analytics_workspace_id

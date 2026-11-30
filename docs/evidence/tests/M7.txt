@@ -1,0 +1,7 @@
+ID:      M7
+Title:   Alerts and budget
+Result:  SKIP
+Note:    Needs alert_email in terraform.tfvars (a personal address, kept out of the repo). Not run.
+Run at:  2026-11-30 08:37:19 (local time)
+----------------------------------------------------------------------
+Needs alert_email in terraform.tfvars (a personal address, kept out of the repo). Not run.

@@ -28,6 +28,12 @@ variable "authorized_ip_ranges" {
   description = "CIDRs allowed to reach the public API server, e.g. [\"203.0.113.7/32\"]."
 }
 
+variable "enable_container_insights" {
+  type        = bool
+  default     = false
+  description = "Turn on the monitoring add-on. A plain bool on purpose: the workspace id is unknown until apply, and Terraform cannot decide count or for_each from an unknown value."
+}
+
 variable "log_analytics_workspace_id" {
   type        = string
   default     = null

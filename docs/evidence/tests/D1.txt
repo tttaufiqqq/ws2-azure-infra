@@ -1,0 +1,22 @@
+ID:      D1
+Title:   envs/dev: a plan right after apply shows no changes (idempotent)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:31:58 (local time)
+----------------------------------------------------------------------
+azurerm_key_vault_secret.app_key: Refreshing state... [id=https://kv-ws2-dev-myw-rmgn.vault.azure.net/secrets/laravel-app-key/ca1c56f02d91472385e39720b06d6346]
+azurerm_key_vault_secret.mysql_password: Refreshing state... [id=https://kv-ws2-dev-myw-rmgn.vault.azure.net/secrets/mysql-admin-password/994642c22f35457bb258a8994a875451]
+azurerm_key_vault_secret.toyyibpay_category: Refreshing state... [id=https://kv-ws2-dev-myw-rmgn.vault.azure.net/secrets/toyyibpay-category/89751379d58e4f9ea527554dd42d1e6a]
+azurerm_key_vault_secret.toyyibpay_key: Refreshing state... [id=https://kv-ws2-dev-myw-rmgn.vault.azure.net/secrets/toyyibpay-key/1b7b9e3e9e494a19addc3e15327ef5d3]
+module.appgw.azurerm_key_vault_certificate.tls: Refreshing state... [id=https://kv-ws2-dev-myw-rmgn.vault.azure.net/certificates/tls-ws2-shelter-rmgn/70391275dda84fe1847c79fc1fa7f3b2]
+module.appgw.azurerm_application_gateway.this: Refreshing state... [id=/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-network/providers/Microsoft.Network/applicationGateways/agw-ws2-dev-myw]
+module.appgw.azurerm_monitor_diagnostic_setting.this[0]: Refreshing state... [id=/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-network/providers/Microsoft.Network/applicationGateways/agw-ws2-dev-myw|to-log-analytics]
+module.images.azurerm_storage_container.images: Refreshing state... [id=/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-platform/providers/Microsoft.Storage/storageAccounts/stws2imgmywrmgn/blobServices/default/containers/shelter-images]
+module.images.azurerm_role_assignment.readers["<guid>"]: Refreshing state... [id=/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-platform/providers/Microsoft.Storage/storageAccounts/stws2imgmywrmgn/blobServices/default/containers/shelter-images/providers/Microsoft.Authorization/roleAssignments/<guid>]
+module.images.azurerm_role_assignment.writer: Refreshing state... [id=/subscriptions/<guid>/resourceGroups/rg-ws2-dev-myw-platform/providers/Microsoft.Storage/storageAccounts/stws2imgmywrmgn/blobServices/default/containers/shelter-images/providers/Microsoft.Authorization/roleAssignments/<guid>]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+exit=0

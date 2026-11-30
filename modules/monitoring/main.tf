@@ -139,7 +139,7 @@ resource "azurerm_monitor_metric_alert" "node_memory" {
 }
 
 resource "azurerm_monitor_metric_alert" "gateway_unhealthy" {
-  count               = var.alert_email == null || var.appgw_id == null ? 0 : 1
+  count               = var.alert_email == null ? 0 : 1
   name                = "alert-${var.name_prefix}-gateway-unhealthy"
   resource_group_name = var.resource_group_name
   scopes              = [var.appgw_id]
@@ -163,7 +163,7 @@ resource "azurerm_monitor_metric_alert" "gateway_unhealthy" {
 }
 
 resource "azurerm_monitor_metric_alert" "mariadb_cpu" {
-  count               = var.alert_email == null || var.mariadb_vm_id == null ? 0 : 1
+  count               = var.alert_email == null ? 0 : 1
   name                = "alert-${var.name_prefix}-mariadb-cpu"
   resource_group_name = var.resource_group_name
   scopes              = [var.mariadb_vm_id]

@@ -1,0 +1,24 @@
+ID:      S4
+Title:   No secret value appears in the files git tracks (infra repo and manifests repo)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:31:34 (local time)
+----------------------------------------------------------------------
+clean   ssh-public-key             ws2-azure-infra
+clean   admin-ip                   ws2-azure-infra
+clean   toyyibpay-key              ws2-azure-infra
+clean   laravel-app-key            ws2-azure-infra
+clean   postgres-admin-password    ws2-azure-infra
+clean   mysql-admin-password       ws2-azure-infra
+clean   mariadb-booking-password   ws2-azure-infra
+clean   subscription-id            ws2-azure-infra
+clean   toyyibpay-category         ws2-azure-infra
+clean   ssh-public-key             ws2-azure-argocd
+clean   admin-ip                   ws2-azure-argocd
+clean   toyyibpay-key              ws2-azure-argocd
+clean   laravel-app-key            ws2-azure-argocd
+clean   postgres-admin-password    ws2-azure-argocd
+clean   mysql-admin-password       ws2-azure-argocd
+clean   mariadb-booking-password   ws2-azure-argocd
+clean   subscription-id            ws2-azure-argocd
+clean   toyyibpay-category         ws2-azure-argocd

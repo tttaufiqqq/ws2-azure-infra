@@ -1,0 +1,14 @@
+ID:      B1
+Title:   Recovery Services vault: policy exists and the MariaDB VM is protected
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:37:23 (local time)
+----------------------------------------------------------------------
+{
+  "dailyRetention": 7,
+  "frequency": "SimpleSchedulePolicyV2",
+  "name": "daily-7d"
+}
+Vm                      Status    Policy
+----------------------  --------  --------
+vm-ws2-dev-myw-mariadb  Healthy   daily-7d

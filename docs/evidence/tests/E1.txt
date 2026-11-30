@@ -1,0 +1,7 @@
+ID:      E1
+Title:   HTTPS: the home page answers 200 through the gateway
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:40 (local time)
+----------------------------------------------------------------------
+HTTP 200  TLS 0(0=trusted, anything else = self-issued)  time 0.314239s

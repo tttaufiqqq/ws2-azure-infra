@@ -1,0 +1,11 @@
+ID:      K6
+Title:   Registry: admin user off; the cluster pulls with a role, not a password
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:40 (local time)
+----------------------------------------------------------------------
+{
+  "adminUser": false,
+  "sku": "Basic"
+}
+AcrPull role assignments for the kubelet identity:

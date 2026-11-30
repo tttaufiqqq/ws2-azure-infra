@@ -1,0 +1,13 @@
+ID:      K4
+Title:   Storage: shared keys off, no public blobs, TLS 1.2+, firewall default-deny
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:27 (local time)
+----------------------------------------------------------------------
+{
+  "firewall": "Deny",
+  "httpsOnly": true,
+  "minTls": "TLS1_2",
+  "publicBlob": false,
+  "sharedKey": false
+}

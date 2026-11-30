@@ -1,0 +1,15 @@
+ID:      E9
+Title:   Only the allow-listed client IP can reach the site (rule configuration)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:36:08 (local time)
+----------------------------------------------------------------------
+{
+  "negate": true,
+  "op": "IPMatch",
+  "values": [
+    "<redacted>"
+  ]
+}
+allow-list contains the admin IP: True
+(a second source address is needed to test the block itself; not available from this machine)

@@ -13,6 +13,11 @@ variable "aks_cidr" {
   description = "Source range of the AKS node subnet, used in the rules."
 }
 
+variable "enable_diagnostics" {
+  type    = bool
+  default = false
+}
+
 variable "log_analytics_workspace_id" {
   type    = string
   default = null

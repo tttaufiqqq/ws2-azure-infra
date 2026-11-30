@@ -1,0 +1,7 @@
+ID:      H3
+Title:   Defender for Cloud plans
+Result:  SKIP
+Note:    enable_defender = false for this run; the first apply keeps it off in case the subscription refuses a plan.
+Run at:  2026-11-30 08:38:45 (local time)
+----------------------------------------------------------------------
+enable_defender = false for this run; the first apply keeps it off in case the subscription refuses a plan.

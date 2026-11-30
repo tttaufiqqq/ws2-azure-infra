@@ -1,0 +1,10 @@
+ID:      K5
+Title:   Photos: the pod can write, read and delete a blob with its identity; anonymous access is refused
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:30 (local time)
+----------------------------------------------------------------------
+ok
+deleted
+--- anonymous request, no credentials:
+HTTP 409

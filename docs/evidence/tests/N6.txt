@@ -1,0 +1,14 @@
+ID:      N6
+Title:   MariaDB kept its stored procedures and triggers after migration
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:17 (local time)
+----------------------------------------------------------------------
+Enable succeeded: 
+[stdout]
+routines=24
+triggers=11
+tables=6
+
+[stderr]
+

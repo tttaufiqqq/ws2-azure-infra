@@ -1,0 +1,18 @@
+ID:      B3
+Title:   Logical dump of MariaDB works and keeps the stored procedures and triggers
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:38:01 (local time)
+----------------------------------------------------------------------
+Enable succeeded: 
+[stdout]
+== written
+-rw-r--r-- 1 root root 26547 Nov 30 00:37 /var/backups/mariadb/booking-20261130T003736Z.sql.gz
+== readable
+gzip ok
+== contents (procedures and triggers found in the dump)
+35
+== keep the last 7 dumps
+
+[stderr]
+

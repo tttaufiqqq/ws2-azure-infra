@@ -1,4 +1,10 @@
 # Argo CD, trimmed for a single 2 vCPU / 4 GB node that also runs the app.
+#
+# Requests are set close to what each component really uses (measured with
+# kubectl top: controller about 105 Mi, repo server 26 Mi, server 24 Mi, redis
+# 4 Mi). Container Insights reserves about 860 Mi on the same node, and with the
+# chart's larger requests no 128 Mi pod could be scheduled (test X1). Limits are
+# unchanged, so a component can still use more when it needs to.
 # Chart: argo/argo-cd 10.20.0 (Argo CD v3.6.3)
 #
 #   helm install argocd argo/argo-cd --version 10.20.0 -n argocd --create-namespace -f argocd/values.yaml
@@ -20,22 +26,22 @@ configs:
 
 controller:
   resources:
-    requests: { cpu: 50m, memory: 192Mi }
+    requests: { cpu: 50m, memory: 112Mi }
     limits: { memory: 384Mi }
 
 server:
   service:
     type: ClusterIP
   resources:
-    requests: { cpu: 25m, memory: 96Mi }
+    requests: { cpu: 25m, memory: 40Mi }
     limits: { memory: 192Mi }
 
 repoServer:
   resources:
-    requests: { cpu: 25m, memory: 128Mi }
+    requests: { cpu: 25m, memory: 48Mi }
     limits: { memory: 320Mi }
 
 redis:
   resources:
-    requests: { cpu: 10m, memory: 32Mi }
+    requests: { cpu: 10m, memory: 8Mi }
     limits: { memory: 64Mi }

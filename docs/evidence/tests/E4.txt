@@ -1,0 +1,12 @@
+ID:      E4
+Title:   The certificate names the gateway address and is self-issued (as documented)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:40 (local time)
+----------------------------------------------------------------------
+subject=CN=ws2-shelter-rmgn.malaysiawest.cloudapp.azure.com
+issuer=CN=ws2-shelter-rmgn.malaysiawest.cloudapp.azure.com
+notBefore=Nov 29 23:41:16 2026 GMT
+notAfter=Nov 29 23:51:16 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:ws2-shelter-rmgn.malaysiawest.cloudapp.azure.com

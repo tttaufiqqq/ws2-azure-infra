@@ -1,0 +1,12 @@
+ID:      K2
+Title:   No password or key is written into the pod spec (only references to the synced secret)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:33:24 (local time)
+----------------------------------------------------------------------
+== shelter
+literal secrets in the pod spec: 0
+== shelter-scheduler
+literal secrets in the pod spec: 0
+== synced secret keys (names only)
+['APP_KEY', 'DB1_PASSWORD', 'DB2_PASSWORD', 'DB3_PASSWORD', 'DB4_PASSWORD', 'DB5_PASSWORD', 'TOYYIBPAY_CATEGORY', 'TOYYIBPAY_KEY']

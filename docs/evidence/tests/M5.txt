@@ -1,0 +1,12 @@
+ID:      M5
+Title:   The WAF log shows the blocked probes from test E5
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:37:17 (local time)
+----------------------------------------------------------------------
+Message                                                                                    TableName      Blocked    RuleSetType_s
+-----------------------------------------------------------------------------------------  -------------  ---------  ---------------
+Inbound Anomaly Score Exceeded (Total Score: 20)                                           PrimaryResult  2          OWASP CRS
+Inbound Anomaly Score Exceeded (Total Score: 25)                                           PrimaryResult  2          OWASP CRS
+Inbound Anomaly Score Exceeded (Total Score: 30)                                           PrimaryResult  2          OWASP CRS
+Access denied with code 403. Match of ipMatch <redacted>, against RemoteAddr required.  PrimaryResult  1          Custom

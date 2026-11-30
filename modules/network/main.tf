@@ -43,6 +43,10 @@ resource "azurerm_subnet" "postgres" {
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = [local.cidr.postgres]
 
+  # Azure adds this endpoint to the subnet when a Flexible Server is created in it.
+  # Declaring it keeps `terraform plan` clean (found by test D1).
+  service_endpoints = ["Microsoft.Storage"]
+
   delegation {
     name = "postgres-flexible"
     service_delegation {

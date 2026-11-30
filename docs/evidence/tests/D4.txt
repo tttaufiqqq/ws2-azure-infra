@@ -1,0 +1,20 @@
+ID:      D4
+Title:   The expected kinds of resource exist
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:32:29 (local time)
+----------------------------------------------------------------------
+found  Microsoft.ContainerService/managedClusters
+found  Microsoft.DBforPostgreSQL/flexibleServers
+found  Microsoft.DBforMySQL/flexibleServers
+found  Microsoft.Compute/virtualMachines
+found  Microsoft.Network/applicationGateways
+found  Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies
+found  Microsoft.KeyVault/vaults
+found  Microsoft.Storage/storageAccounts
+found  Microsoft.ContainerRegistry/registries
+found  Microsoft.RecoveryServices/vaults
+found  Microsoft.OperationalInsights/workspaces
+found  Microsoft.Network/natGateways
+found  Microsoft.Network/virtualNetworks
+found  Microsoft.ManagedIdentity/userAssignedIdentities

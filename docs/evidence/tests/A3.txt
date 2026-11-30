@@ -1,0 +1,8 @@
+ID:      A3
+Title:   Bad media paths are refused (not found, no directory traversal)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:34:26 (local time)
+----------------------------------------------------------------------
+missing file : HTTP 404
+traversal    : HTTP 400

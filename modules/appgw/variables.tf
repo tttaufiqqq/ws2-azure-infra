@@ -52,6 +52,12 @@ variable "max_capacity" {
   default = 2
 }
 
+variable "enable_diagnostics" {
+  type        = bool
+  default     = false
+  description = "Send logs to log_analytics_workspace_id. A bool because the workspace id is unknown until apply."
+}
+
 variable "log_analytics_workspace_id" {
   type        = string
   default     = null

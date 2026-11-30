@@ -1,0 +1,11 @@
+ID:      A2
+Title:   A seeded animal photo is served by the app from private Blob Storage
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:34:25 (local time)
+----------------------------------------------------------------------
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 78812
+Cache-Control: max-age=86400, public
+X-Content-Type-Options: nosniff

@@ -1,0 +1,15 @@
+ID:      X2
+Title:   Capacity: actual memory use leaves headroom (node under 85%)
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:35:25 (local time)
+----------------------------------------------------------------------
+aks-system-36288915-vmss000000   299m   15%   2068Mi   74%   
+kube-system   ama-logs-tr4kr                                         11m   231Mi   
+kube-system   ama-logs-rs-7f7cd776fc-5t26f                           6m    175Mi   
+argocd        argocd-application-controller-0                        11m   121Mi   
+kube-system   aks-secrets-store-csi-driver-rv9s5                     4m    70Mi    
+kube-system   csi-azurefile-node-ts24c                               4m    53Mi    
+shelter       shelter-scheduler-7999699d84-4cx42                     28m   43Mi    
+kube-system   azure-cns-fzgxn                                        2m    39Mi    
+kube-system   metrics-server-dff79fd46-k7kvn                         2m    34Mi    

@@ -1,0 +1,15 @@
+ID:      H1
+Title:   Azure Policy: allowed-locations and storage-network assignments exist on all three resource groups
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:38:40 (local time)
+----------------------------------------------------------------------
+== rg-ws2-dev-myw-network
+allowed-locations
+storage-restrict-network
+== rg-ws2-dev-myw-data
+allowed-locations
+storage-restrict-network
+== rg-ws2-dev-myw-platform
+allowed-locations
+storage-restrict-network

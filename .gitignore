@@ -8,3 +8,5 @@ crash.log
 desktop.ini
 .idea/
 *.tfplan
+backend.hcl
+!backend.hcl.example

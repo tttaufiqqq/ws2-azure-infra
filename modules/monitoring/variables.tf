@@ -7,15 +7,9 @@ variable "subscription_id" { type = string }
 variable "aks_id" { type = string }
 variable "key_vault_id" { type = string }
 
-variable "appgw_id" {
-  type    = string
-  default = null
-}
+variable "appgw_id" { type = string }
 
-variable "mariadb_vm_id" {
-  type    = string
-  default = null
-}
+variable "mariadb_vm_id" { type = string }
 
 variable "retention_days" {
   type    = number

@@ -221,6 +221,7 @@ module "firewall" {
   aks_subnet_id       = module.network.aks_subnet_id
   aks_cidr            = module.network.aks_cidr
 
+  enable_diagnostics         = true
   log_analytics_workspace_id = module.monitoring.workspace_id
 }
 
@@ -244,6 +245,7 @@ module "aks" {
   vm_size              = var.vm_size
   authorized_ip_ranges = ["${var.admin_ip}/32"]
 
+  enable_container_insights  = true
   log_analytics_workspace_id = module.monitoring.workspace_id
 
   # With the firewall on, nodes leave through it; the route must exist before they start.
@@ -269,6 +271,7 @@ module "appgw" {
   key_vault_ready     = module.keyvault.ready
   waf_mode            = var.waf_mode
 
+  enable_diagnostics         = true
   log_analytics_workspace_id = module.monitoring.workspace_id
 
   allowed_client_ips = var.allow_everyone ? [] : distinct(concat([var.admin_ip], var.public_allowed_ips))

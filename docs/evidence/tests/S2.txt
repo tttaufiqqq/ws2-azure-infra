@@ -1,0 +1,15 @@
+ID:      S2
+Title:   Terraform validate passes in all three roots
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:31:22 (local time)
+----------------------------------------------------------------------
+== bootstrap
+Success! The configuration is valid.
+
+== envs\dev
+Success! The configuration is valid.
+
+== envs\platform
+Success! The configuration is valid.
+

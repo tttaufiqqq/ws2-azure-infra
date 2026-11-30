@@ -1,0 +1,13 @@
+ID:      B2
+Title:   A backup job ran and finished with a recovery point
+Result:  PASS
+Note:    
+Run at:  2026-11-30 08:39:26 (local time)
+----------------------------------------------------------------------
+Op               Status     Duration
+---------------  ---------  --------------
+Backup           Completed  0:27:15.190688
+ConfigureBackup  Completed  0:01:20.727612
+Time
+--------------------------------
+2026-11-30T00:07:27.892698+00:00
