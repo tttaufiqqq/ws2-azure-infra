@@ -290,7 +290,7 @@ alert_email     = "you@example.com"   # alerts and budget warnings; leave out fo
 budget_amount   = 100                 # monthly, in the billing currency; leave out for none
 ci_principal_id = "<bootstrap output ci_principal_id>"   # optional, after the CI identity exists
 # enable_firewall = false             # skip Azure Firewall
-# enable_nat_gateway = false          # REQUIRED with the firewall on a free trial (3 public IPs per region)
+# enable_nat_gateway = false          # only if you hit the public IP limit (3 per region); see section 13
 # firewall_sku = "Standard"           # the default; Basic needs a second public IP
 # enable_defender = false             # if the subscription refuses a Defender plan
 # allow_everyone  = true              # open the site to everyone instead of admin_ip only
@@ -298,15 +298,16 @@ ci_principal_id = "<bootstrap output ci_principal_id>"   # optional, after the C
 
 ### Order for a free-trial subscription with the firewall
 
-A free-trial subscription allows 3 public IP addresses per region, and a running cluster cannot be switched to user-defined routing without a temporary fourth. So set these **before the first apply**, not afterwards:
+A free-trial subscription allows 3 public IP addresses per region, and a running cluster cannot be switched to user-defined routing without a temporary fourth. So turn the firewall on **before the first apply**, not afterwards:
 
 ```hcl
-enable_firewall    = true
-enable_nat_gateway = false      # frees an address; the MariaDB VM only needs outbound access to install
-firewall_sku       = "Standard" # the default; Basic needs a second address
+enable_firewall = true
+firewall_sku    = "Standard"   # the default; Basic needs a second address
 ```
 
-The cluster is then created with user-defined routing from the start, behind the firewall, and its API server allow-list includes the firewall's public IP. The first deploy behind the firewall found that the Argo CD chart pulls Redis from `ecr-public.aws.com`, which is on the allow-list now. If something else is denied, the firewall log (Log Analytics, `AZFWApplicationRule`, action *Deny*) names it.
+The cluster is then created with user-defined routing from the start, behind the firewall, with no outbound address of its own. The public addresses are the gateway's, the firewall's and the NAT gateway's: three, which should fit. That exact combination was **not run**: the tested environment had been built without the firewall first, so its cluster already held an address, and the NAT gateway was removed to make room. If you do hit `PublicIPCountLimitReached`, set `enable_nat_gateway = false`, but only after the MariaDB VM has been set up, because without the NAT gateway the VM cannot install packages.
+
+The cluster's API server allow-list includes the firewall's public IP. The first deploy behind the firewall found that the Argo CD chart pulls Redis from `ecr-public.aws.com`, which is on the allow-list now. If something else is denied, the firewall log (Log Analytics, `AZFWApplicationRule`, action *Deny*) names it.
 
 ### What changes in the order of work
 
@@ -324,7 +325,7 @@ The cluster is then created with user-defined routing from the start, behind the
 | Gateway cannot read its certificate | The vault must allow trusted Microsoft services (`bypass = AzureServices`, already set), and the identity needs *Key Vault Secrets User* |
 | Pods stay `ImagePullBackOff` or the node is `NotReady` after the firewall | Open the firewall log in Log Analytics (`AZFWApplicationRule`, action *Deny*) and add the denied name to `modules/firewall/main.tf` |
 | A legitimate request returns 403 from the gateway | WAF log (`ApplicationGatewayFirewallLog`). Set `waf_mode = "Detection"` to stop blocking while you tune |
-| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region (gateway, cluster, NAT gateway, firewall). Turn the NAT gateway off (`enable_nat_gateway = false`) and use `firewall_sku = "Standard"` (one IP) |
+| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region (gateway, firewall, NAT gateway, and the cluster's own if it has no firewall). Use `firewall_sku = "Standard"` (one IP), create the cluster behind the firewall from the start, and as a last resort turn the NAT gateway off once the VM is set up |
 | New nodes fail with `VMExtensionError_K8SAPIServerConnFail` after the firewall is on | The nodes now reach the API server from the firewall's public IP. It must be in `authorized_ip_ranges`; the code adds it |
 | Changing `outbound_type` on a running cluster fails with a public IP error | The in-place switch needs a temporary public IP. Create or replace the cluster with `enable_firewall = true` from the start |
 | A logged-in user gets 403 from the gateway, but `curl` works | WAF rule 942450 on a session cookie. The code excludes it for `laravel_session` and `XSRF-TOKEN`; for another cookie, add it to `waf_cookie_exclusions` |

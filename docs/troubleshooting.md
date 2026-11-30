@@ -87,7 +87,7 @@ terraform state show <address>
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region | Count them with `az network list-usages -l <region>`; turn the NAT gateway off, use `firewall_sku = "Standard"` |
+| `PublicIPCountLimitReached` | A free-trial subscription allows 3 public IPs per region | Count them with `az network list-usages -l <region>`; use `firewall_sku = "Standard"`, create the cluster behind the firewall from the start, and as a last resort turn the NAT gateway off once the VM is set up |
 | Nodes fail with `K8SAPIServerConnFail` after the firewall is on | The API server's authorized ranges do not include the firewall's public IP | Added by the code; check `authorized_ip_ranges` on the cluster |
 | Gateway returns 403 to a browser but not to `curl` | OWASP rule 942450 matched a random-looking session cookie | `waf_cookie_exclusions` (default: `laravel_session`, `XSRF-TOKEN`). Confirm in the WAF log: `AzureDiagnostics | where Category == 'ApplicationGatewayFirewallLog'` |
 | `AADSTS700213: No matching federated identity record` from GitHub Actions | The repository signs tokens with the immutable subject (`repo:<owner>@<id>/<repo>@<id>`) | Set `github_subject_prefix` in `bootstrap` to the `sub_claim_prefix` from `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` |

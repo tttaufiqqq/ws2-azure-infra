@@ -11,13 +11,16 @@ Outbound traffic from the cluster should be limited to what it needs. Two constr
 
 ## Decision
 
-Azure Firewall **Standard**, which needs one address, with the NAT gateway switched off while the firewall is on. The cluster is created with user-defined routing from the start, so it never has an outbound address of its own. The SKU is a variable (`firewall_sku`).
+Azure Firewall **Standard**, which needs one address. The cluster is created with user-defined routing from the start, so it never has an outbound address of its own. The SKU is a variable (`firewall_sku`).
+
+In the tested environment the NAT gateway was removed to make room, because the cluster had been created before the firewall and already held an address. A fresh deploy with the firewall from the first apply should fit all three (gateway, firewall, NAT gateway): that was not run.
 
 The firewall's public IP is added to the API server's authorized IP ranges. Once nodes leave through the firewall, that is the address the API server sees them from; without it the nodes cannot join and the cluster fails with `VMExtensionError_K8SAPIServerConnFail`.
 
 ## Consequences
 
 - Switching a running cluster to user-defined routing in place needs a temporary public IP, which the limit does not allow. The cluster has to be created that way (or replaced), so the firewall is a decision for the first deploy, not something to add later without recreating the cluster.
+- Without the NAT gateway the MariaDB VM cannot install packages, so it can only be removed once the VM is set up.
 - Standard costs about three times Basic. For a few hours of testing that is a few dollars.
 - Basic is possible only if the NAT gateway is off and the cluster is already on user-defined routing.
 - The allow-list was derived from documentation and tested ([Testing](../testing.md), group F). Anything the nodes need that is not on it fails; the firewall log names the denied name.

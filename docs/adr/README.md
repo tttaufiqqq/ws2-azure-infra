@@ -11,6 +11,6 @@ Short records of the decisions that shaped this environment: what forced the cho
 | 0005 | [Photos in private Blob Storage, served by the app](0005-photos-in-private-blob-storage-served-by-the-app.md) |
 | 0006 | [Argo CD from a separate public repository, installed by Terraform](0006-argo-cd-from-a-separate-public-repository-installed-by-terraform.md) |
 | 0007 | [Application Gateway WAF_v2 for HTTPS](0007-application-gateway-waf_v2-for-https.md) |
-| 0008 | [Azure Firewall Basic for egress, not Standard](0008-azure-firewall-basic-for-egress-not-standard.md) |
+| 0008 | [Azure Firewall for egress: Standard SKU, with the API server's allow-list updated](0008-azure-firewall-standard-for-egress.md) |
 | 0009 | [Backups: managed engines back themselves up, the VM needs Azure Backup](0009-backups-managed-engines-back-themselves-up-the-vm-needs-azure-backup.md) |
 | 0010 | [CI with OIDC and a read-only identity](0010-ci-with-oidc-and-a-read-only-identity.md) |

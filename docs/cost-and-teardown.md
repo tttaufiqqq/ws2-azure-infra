@@ -24,7 +24,7 @@ Prices depend on region and change over time. Use the [Azure pricing calculator]
 
 ## 2. Estimated cost
 
-About **$7 a day** for the whole environment running, from list prices at the time of writing. A previous project in the same region, with two regions, firewalls and Bastion running for about two days, cost $34.58 in total, of which Azure Firewall was about 72%. This environment has none of those, so the order of magnitude is lower, but only Cost analysis can confirm it.
+About **$7 a day** for the first-build environment, and **about $50 a day** with the layers added later (the Application Gateway about $11, the Standard firewall about $30, plus Log Analytics, backup and Defender), from list prices at the time of writing. A previous project in the same region, with two regions, firewalls and Bastion running for about two days, cost $34.58 in total, of which Azure Firewall was about 72%. The first build had none of those and was far cheaper; the added firewall brings the same pattern back, at about 60% of the daily cost here. Only Cost analysis can confirm these figures.
 
 | Service | Cost | Share |
 |---|---|---|
