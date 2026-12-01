@@ -7,7 +7,7 @@
 This article shows what drives the cost of this environment, how to keep it low, and how to tear it down.
 
 > [!NOTE]
-> *Not measured.* The figures here are estimates. Azure Cost Management lags by 8 to 24 hours, and the environment was built and used on the same day. Replace the estimate in [section 2](#2-estimated-cost) with the real numbers from Cost analysis.
+> Section 2 gives the estimate, and section 3 gives what Cost analysis showed for 29/11/2026 to 01/12/2026. That measured figure covers only that window, so it is not the cost of the whole project. Azure Cost Management lags by 8 to 24 hours.
 
 ## 1. What drives the cost
 
@@ -28,11 +28,40 @@ Prices depend on region and change over time. Use the [Azure pricing calculator]
 
 ## 2. Estimated cost
 
-About **$7 a day** for the first-build environment, and **about $50 a day** with the layers added later (the Application Gateway about $11, the Standard firewall about $30, plus Log Analytics, backup and Defender), from list prices at the time of writing. A previous project in the same region, with two regions, firewalls and Bastion running for about two days, cost $34.58 in total, of which Azure Firewall was about 72%. The first build had none of those and was far cheaper; the added firewall brings the same pattern back, at about 60% of the daily cost here. Only Cost analysis can confirm these figures.
+About **$7 a day** for the first-build environment, and **about $50 a day** with the layers added later (the Application Gateway about $11, the Standard firewall about $30, plus Log Analytics, backup and Defender), from list prices at the time of writing. A previous project in the same region, with two regions, firewalls and Bastion running for about two days, cost $34.58 in total, of which Azure Firewall was about 72%. The first build had none of those and was far cheaper; the added firewall brings the same pattern back, at about 60% of the daily cost here. Section 2.1 compares these estimates with what Cost analysis showed.
 
-| Service | Cost | Share |
+### 2.1 Measured: Cost analysis, 29/11/2026 to 01/12/2026
+
+Cost analysis for the subscription, taken on 01/12/2026 after the environment had been destroyed, showed **$12.93** (USD) for 29/11/2026 to 01/12/2026, with a forecast of $15.38. The daily file shows where it fell: $0.02 on 29/11, $12.91 on 30/11, and nothing yet for 01/12 (the forecast adds about $2.45 for that day). The per-resource export has 141 rows for the resources of this project.
+
+| Service | Cost (USD) | Share |
 |---|---|---|
-| *to be filled in from Cost analysis* | | |
+| Azure Firewall | 7.51 | 58.1% |
+| Application Gateway | 3.70 | 28.6% |
+| Virtual Machines (the AKS node and the MariaDB VM) | 0.55 | 4.3% |
+| Container Registry | 0.29 | 2.2% |
+| NAT Gateway | 0.27 | 2.1% |
+| Virtual Network (private endpoints and public IPs) | 0.24 | 1.8% |
+| Backup | 0.20 | 1.6% |
+| Storage | 0.14 | 1.1% |
+| Other (DNS, Key Vault, bandwidth, Defender) | 0.03 | 0.2% |
+| **Total** | **12.93** | |
+
+![Cost analysis by resource](evidence/51-cost-analysis-by-resource.png)
+*Cost analysis by resource for 29/11/2026 to 01/12/2026: 62 resources, the firewall at $7.51 and the Application Gateway at $3.70 on top. The tags column is cut off by the page width.*
+
+![Cost analysis by service](evidence/52-cost-analysis-by-service.png)
+*The same window: $12.93 actual and $15.38 forecast, split by service, location and resource group.*
+
+The data behind them is in [`cost-by-resource-2026-11-29-to-2026-12-01.csv`](evidence/cost-by-resource-2026-11-29-to-2026-12-01.csv) (the Cost Management export, with the resource IDs, subscription ID and tags removed) and [`cost-by-day-2026-11-29-to-2026-12-01.csv`](evidence/cost-by-day-2026-11-29-to-2026-12-01.csv).
+
+What this does and does not show:
+
+- **The firewall and the gateway were 87% of the cost,** as the estimate said they would be. The firewall's "Standard Deployment" meter alone was $7.50, which is 6.0 hours at the $1.25 an hour used in section 1. That division is my arithmetic from the list price, not a figure from the export.
+- **The window is short.** It starts on 29/11/2026, so it leaves out the first build on 27/11/2026 and 28/11/2026. It does not add up to the cost of the project, and I have no figure for that.
+- **01/12/2026 is not in it.** After the third build was destroyed, the environment was built twice more, partly, and destroyed again, because MySQL failed with `InsufficientCapacityForPlacement` in Malaysia West (first at 21:06 UTC on 30/11/2026, again at 01:37 UTC on 01/12/2026). The gateway and firewall ran during those attempts. Cost Management had not posted 01/12/2026 when the screenshots were taken, and I have not checked how Azure dates the hours that straddle midnight UTC, so some of this cost may already sit in the $12.91 for 30/11/2026 and the rest is still to come. The final total will be higher than $12.93.
+- **It does not say which build cost what.** The export has no date column, and the project was built on both 27/11/2026 and 30/11/2026, so I did not split the figure by build.
+- **Two other resource groups,** `rg-prod-security` and `rg-tfstate`, belong to a different project in the same subscription. They cost $0.00 in this window and are left out of the CSV.
 
 > [!NOTE]
 > A free-trial subscription also limits **public IP addresses to 3 per region**. See [Troubleshooting](troubleshooting.md#9-edge-firewall-and-capacity).

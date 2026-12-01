@@ -14,3 +14,6 @@ backend.hcl
 scripts/loadtest/accounts.json
 scripts/loadtest/run*.json
 scripts/loadtest/events.tsv
+
+# Raw Cost Management export: has the subscription ID in every row. docs/evidence/ has a cleaned copy.
+CostManagement_*.csv

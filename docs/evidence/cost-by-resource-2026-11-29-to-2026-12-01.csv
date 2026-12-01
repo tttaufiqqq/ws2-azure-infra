@@ -1,0 +1,142 @@
+Resource,ResourceType,ResourceGroupName,ResourceLocation,ServiceName,Product,Meter,CostUSD
+fw-ws2-dev-myw,Firewall,rg-ws2-dev-myw-network,my west,Azure Firewall,Azure Firewall - Standard - MY West,Standard Deployment,7.5
+agw-ws2-dev-myw,Application gateway,rg-ws2-dev-myw-network,my west,Application Gateway,Application Gateway WAF v2 - MY West,Standard Fixed Cost,2.758626
+agw-ws2-dev-myw,Application gateway,rg-ws2-dev-myw-network,my west,Application Gateway,Application Gateway WAF v2 - MY West,Standard Capacity Units,0.94312
+vm-ws2-dev-myw-mariadb,Virtual machine,rg-ws2-dev-myw-data,my west,Virtual Machines,Virtual Machines Basv2 Series - B2als v2 - MY West,B2als v2,0.273922654
+acrws2devmyw2jyj,Container registry,rg-ws2-dev-myw-platform,my west,Container Registry,Container Registry - Premium,Premium Registry Unit,0.268315934
+ng-ws2-dev-myw,NAT gateway,rg-ws2-dev-myw-network,my west,NAT Gateway,NAT Gateway,Standard Gateway,0.2513375
+rsv-ws2-dev-myw,Recovery Services vault,rg-ws2-dev-myw-data,my west,Backup,Backup - Azure VM - MY West,Azure VM Protected Instance,0.201612903
+aks-system-15378051-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Machines,Virtual Machines Basv2 Series - B2als v2 - MY West,B2als v2,0.157647209
+aks-system-36288915-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Machines,Virtual Machines Basv2 Series - B2als v2 - MY West,B2als v2,0.066340385
+aks-system-10133730-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Machines,Virtual Machines Basv2 Series - B2als v2 - MY West,B2als v2,0.044227466
+pe-ws2-dev-myw-key-vault,Private endpoint,rg-ws2-dev-myw-network,my west,Virtual Network,Virtual Network Private Link,Standard Private Endpoint,0.042591667
+pe-ws2-dev-myw-registry,Private endpoint,rg-ws2-dev-myw-network,my west,Virtual Network,Virtual Network Private Link,Standard Private Endpoint,0.042591667
+pe-ws2-dev-myw-storage-blob,Private endpoint,rg-ws2-dev-myw-network,my west,Virtual Network,Virtual Network Private Link,Standard Private Endpoint,0.042591667
+pip-ws2-dev-myw-agw,Public IP address,rg-ws2-dev-myw-network,my west,Virtual Network,IP Addresses - Standard IPv4,Standard IPv4 Static Public IP,0.037926389
+pip-ws2-dev-myw-fw,Public IP address,rg-ws2-dev-myw-network,my west,Virtual Network,IP Addresses - Standard IPv4,Standard IPv4 Static Public IP,0.031925
+vm-ws2-dev-myw-mariadb_disk1_6065786c8ca14c309a4bd19b496f3479,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.030456
+pip-ws2-dev-myw-nat,Public IP address,rg-ws2-dev-myw-network,my west,Virtual Network,IP Addresses - Standard IPv4,Standard IPv4 Static Public IP,0.027926389
+vm-ws2-dev-myw-mariadb_disk1_17075be6eed7453cbb5cd16330527fad,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0252864
+acrws2devmywrmgn,Container registry,rg-ws2-dev-myw-platform,my west,Container Registry,Container Registry - Basic,Basic Registry Unit,0.020976773
+vmws2devmywmariadb-osdisk-20261130-052956,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0204576
+ng-ws2-dev-myw,NAT gateway,rg-ws2-dev-myw-network,my west,NAT Gateway,NAT Gateway,Standard Data Processed,0.016840616
+vmws2devmywmariadb-osdisk-20261130-004051,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0142032
+vmws2devmywmariadb-osdisk-20261130-004546,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.013656
+aks-system-38384641-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Machines,Virtual Machines Basv2 Series - B2als v2 - MY West,B2als v2,0.011413519
+vm-ws2-dev-myw-mariadb_disk1_6065786c8ca14c309a4bd19b496f3479,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.011359
+bc5e6fcc-9686-4c43-bc5e-44b4efa33339,Public IP address,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Network,IP Addresses - Standard IPv4,Standard IPv4 Static Public IP,0.011047222
+vmws2devmywmariadb-osdisk-20261130-065757,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0103296
+fw-ws2-dev-myw,Firewall,rg-ws2-dev-myw-network,my west,Azure Firewall,Azure Firewall - Standard - MY West,Standard Data Processed,0.008830049
+vm-ws2-dev-myw-mariadb_disk1_17075be6eed7453cbb5cd16330527fad,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0061782
+ws2.private.postgres.database.azure.com,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Zone,0.004734356
+ws2.private.mysql.database.azure.com,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Zone,0.004732863
+kv-ws2-dev-myw-2jyj,Key vault,rg-ws2-dev-myw-platform,my west,Key Vault,Key Vault - Premium,Operations,0.004254
+vmws2devmywmariadb-osdisk-20261130-021114,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0041616
+kv-ws2-dev-myw-rmgn,Key vault,rg-ws2-dev-myw-platform,my west,Key Vault,Key Vault - Premium,Operations,0.002838
+privatelink.blob.core.windows.net,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Zone,0.002632542
+privatelink.vaultcore.azure.net,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Zone,0.002631608
+privatelink.azurecr.io,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Zone,0.002631608
+vmws2devmywmariadb-osdisk-20261130-065757,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0024748
+vmws2devmywmariadb-osdisk-20261130-022828,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0022464
+azurebackup_vm-ws2-dev-myw-mariadb_7971635223743275999,Restore Point Collection,azurebackuprg_malaysiawest_1,my west,Storage,Standard HDD Managed Disks - Snapshots ZRS - MY West,ZRS Snapshots,0.0014062
+fw-ws2-dev-myw,Firewall,rg-ws2-dev-myw-network,my west,Bandwidth,Bandwidth Inter-Region - Intra Continent - Asia,Intra Continent Data Transfer Out,0.001109953
+azurebackup_vm-ws2-dev-myw-mariadb_7971406525634255347,Restore Point Collection,azurebackuprg_malaysiawest_1,my west,Storage,Standard HDD Managed Disks - Snapshots ZRS - MY West,ZRS Snapshots,0.00097665
+ws2.private.mysql.database.azure.com,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Queries,0.0005188
+ws2.private.postgres.database.azure.com,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Queries,0.000438
+vmws2devmywmariadb-osdisk-20261130-055229,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E6 LRS - MY West,E6 LRS Disk,0.0002064
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.00010728
+privatelink.vaultcore.azure.net,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Queries,0.0000804
+aks-system-36288915-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Bandwidth,Bandwidth Inter-Region - Intra Continent - Asia,Intra Continent Data Transfer Out,3.61052E-05
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.00003312
+aks-system-15378051-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Network,Virtual Network Private Link,Standard Data Processed - Ingress,3.05418E-05
+aks-system-15378051-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Virtual Network,Virtual Network Private Link,Standard Data Processed - Egress,3.0055E-05
+strestore2jyj,Storage account,rg-ws2-dev-myw-data,my west,Storage,Standard Page Blob v2 - LRS - MY West,LRS Write Operations,0.000027
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.00002664
+privatelink.azurecr.io,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Queries,0.0000232
+agw-ws2-dev-myw,Application gateway,rg-ws2-dev-myw-network,my west,Bandwidth,Bandwidth Inter-Region - Intra Continent - Asia,Intra Continent Data Transfer Out,2.13163E-05
+strestorermgn,Storage account,rg-ws2-dev-myw-data,my west,Storage,Standard Page Blob v2 - LRS - MY West,LRS Write Operations,0.000018
+strestore2jyj,Storage account,rg-ws2-dev-myw-data,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.0000162
+privatelink.blob.core.windows.net,Private DNS zone,rg-ws2-dev-myw-network,global,Azure DNS,Azure DNS - Private,Private Queries,0.0000112
+strestorermgn,Storage account,rg-ws2-dev-myw-data,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.0000108
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS - MY West,All Other Operations,0.000009
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Queues v2 - LRS - MY West,Class 2 Operations,0.0000064
+vmws2devmywmariadb-osdisk-20261130-052956,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+vmws2devmywmariadb-osdisk-20261130-004051,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+vmws2devmywmariadb-osdisk-20261130-004546,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+vmws2devmywmariadb-osdisk-20261130-021114,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+vmws2devmywmariadb-osdisk-20261130-022828,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+vmws2devmywmariadb-osdisk-20261130-055229,Disk,rg-ws2-dev-myw-data,my west,Storage,Standard SSD Managed Disks - E4 LRS - MY West,E4 LRS Disk Operations,0.0000014
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Queues v2 - LRS - MY West,Class 2 Operations,0.0000012
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Queues v2 - LRS - MY West,Class 2 Operations,0.0000012
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Queues v2 - LRS - MY West,Class 2 Operations,0.0000008
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Tables - LRS - MY West,Read Operations,0.000000036
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Tables - LRS - MY West,Read Operations,0.000000036
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Tables - LRS - MY West,Read Operations,0.000000036
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Tables - LRS - MY West,Read Operations,0.000000036
+fw-ws2-dev-myw,Firewall,rg-ws2-dev-myw-network,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer Out - ASIA To Any,0
+fw-ws2-dev-myw,Firewall,rg-ws2-dev-myw-network,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+agw-ws2-dev-myw,Application gateway,rg-ws2-dev-myw-network,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer Out - ASIA To Any,0
+agw-ws2-dev-myw,Application gateway,rg-ws2-dev-myw-network,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+vm-ws2-dev-myw-mariadb,Virtual machine,rg-ws2-dev-myw-data,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer Out - ASIA To Any,0
+vm-ws2-dev-myw-mariadb,Virtual machine,rg-ws2-dev-myw-data,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+vm-ws2-dev-myw-mariadb,Virtual machine,rg-ws2-dev-myw-data,my west,Microsoft Defender for Cloud,Microsoft Defender for Servers - Standard P1 Trial,Standard P1 Trial Node,0
+aks-system-36288915-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer Out - ASIA To Any,0
+aks-system-36288915-vmss,Virtual machine scale set,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+azurebackup_vm-ws2-dev-myw-mariadb_7971635223743275999,Restore Point Collection,azurebackuprg_malaysiawest_1,my west,Storage,Standard HDD Managed Disks - S4 LRS,S4 LRS Disk Operations - Free,0
+azurebackup_vm-ws2-dev-myw-mariadb_7971406525634255347,Restore Point Collection,azurebackuprg_malaysiawest_1,my west,Storage,Standard HDD Managed Disks - S4 LRS,S4 LRS Disk Operations - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer In - ASIA To Any,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Bandwidth Inter-Region - Inter Continent - Intercontinental,Inter Continent Data Transfer Out - ASIA To Any,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Rtn Preference: MGN - AU East,Standard Data Transfer In,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot LRS Data Stored - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot LRS Write Operations - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot Read Operations - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2tfmywl0fp,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Files - LRS,Read Operations - Free,0
+strestore2jyj,Storage account,rg-ws2-dev-myw-data,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Bandwidth,Rtn Preference: MGN - AU East,Standard Data Transfer In,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot LRS Data Stored - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot LRS Write Operations - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,Hot Read Operations - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2tfmywb3uy,Storage account,rg-ws2-dev-myw-tfstate,my west,Storage,Files - LRS,Read Operations - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Bandwidth,Rtn Preference: MGN - AU East,Standard Data Transfer In,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot LRS Data Stored - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot LRS Write Operations - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot Read Operations - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2imgmywrmgn,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Files - LRS,Read Operations - Free,0
+strestorermgn,Storage account,rg-ws2-dev-myw-data,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Bandwidth,Rtn Preference: MGN - AU East,Standard Data Transfer In,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot LRS Data Stored - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot LRS Write Operations - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,Hot Read Operations - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Blob Storage - Hot LRS,LRS List and Create Container Operations - Free,0
+stws2imgmyw2jyj,Storage account,rg-ws2-dev-myw-platform,my west,Storage,Files - LRS,Read Operations - Free,0
+aks-system-10133730-aks-system-10133730-vdisk1_eb6ef74b590848b28afc80991b9f58d4,Disk,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Storage,Premium Page Blob - P6,P6 LRS Disk - Free,0
+aks-system-15378051-aks-system-15378051-vdisk1_f05f89942de243bb96fededd53f4ab22,Disk,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Storage,Premium Page Blob - P6,P6 LRS Disk - Free,0
+aks-system-36288915-aks-system-36288915-vos__1_9046566b95614930a0fb0f0588843e41,Disk,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Storage,Premium Page Blob - P6,P6 LRS Disk - Free,0
+aks-system-38384641-aks-system-38384641-vdisk1_c3a95364d0cd488da211e56784e35cbc,Disk,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Storage,Premium Page Blob - P6,P6 LRS Disk - Free,0
+kubernetes,Load balancer,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Load Balancer,Load Balancer,Standard Data Processed - Free,0
+kubernetes,Load balancer,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Load Balancer,Load Balancer,Standard Included LB Rules and Outbound Rules - Free,0
+kubernetes-internal,Load balancer,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Load Balancer,Load Balancer,Standard Data Processed - Free,0
+kubernetes-internal,Load balancer,mc_rg-ws2-dev-myw-platform_aks-ws2-dev-myw_malaysiawest,my west,Load Balancer,Load Balancer,Standard Included LB Rules and Outbound Rules - Free,0
+mysql-ws2-dev-myw-2jyj,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Extended Support - Extd Spprt Free Tier - MY West,Extd Spprt Free Tier vCore,0
+mysql-ws2-dev-myw-2jyj,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Flexible Server Burstable BS Series Compute - B1MS,B1MS Compute - Free,0
+mysql-ws2-dev-myw-2jyj,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Flexible Server Storage - Storage,Storage Data Stored - Free,0
+mysql-ws2-dev-myw-rmgn,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Extended Support - Extd Spprt Free Tier - MY West,Extd Spprt Free Tier vCore,0
+mysql-ws2-dev-myw-rmgn,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Flexible Server Burstable BS Series Compute - B1MS,B1MS Compute - Free,0
+mysql-ws2-dev-myw-rmgn,Azure Database for MySQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for MySQL,Azure Database for MySQL Flexible Server Storage - Storage,Storage Data Stored - Free,0
+psql-ws2-dev-myw-2jyj,Azure Database for PostgreSQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for PostgreSQL,Azure Database for PostgreSQL Flex Server Storage - Storage,Storage Data Stored - Free,0
+psql-ws2-dev-myw-2jyj,Azure Database for PostgreSQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for PostgreSQL,Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute - B1MS,B1MS Compute - Free,0
+psql-ws2-dev-myw-rmgn,Azure Database for PostgreSQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for PostgreSQL,Azure Database for PostgreSQL Flex Server Storage - Storage,Storage Data Stored - Free,0
+psql-ws2-dev-myw-rmgn,Azure Database for PostgreSQL flexible server,rg-ws2-dev-myw-data,my west,Azure Database for PostgreSQL,Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute - B1MS,B1MS Compute - Free,0
+aks-ws2-dev-myw,Kubernetes service,rg-ws2-dev-myw-platform,my west,Microsoft Defender for Cloud,Microsoft Defender for Containers - Standard Trial vCore,Standard Trial vCore vCore Pack,0
+alert-ws2-dev-myw-gateway-unhealthy,microsoft.insights/metricalerts,rg-ws2-dev-myw-platform,global,Azure Monitor,Azure Monitor - Alerts,Alerts Metric Monitored,0
+alert-ws2-dev-myw-mariadb-cpu,microsoft.insights/metricalerts,rg-ws2-dev-myw-platform,global,Azure Monitor,Azure Monitor - Alerts,Alerts Metric Monitored,0
+alert-ws2-dev-myw-node-cpu,microsoft.insights/metricalerts,rg-ws2-dev-myw-platform,global,Azure Monitor,Azure Monitor - Alerts,Alerts Metric Monitored,0
+alert-ws2-dev-myw-node-memory,microsoft.insights/metricalerts,rg-ws2-dev-myw-platform,global,Azure Monitor,Azure Monitor - Alerts,Alerts Metric Monitored,0
+log-ws2-dev-myw,Log Analytics workspace,rg-ws2-dev-myw-platform,my west,Log Analytics,Log Analytics - Analytics Logs - MY West,Analytics Logs Data Ingestion,0

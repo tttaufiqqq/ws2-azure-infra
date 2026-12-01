@@ -58,6 +58,8 @@ Each screenshot is also shown in the article it supports. The last column links 
 | 48 | [The public address](48-the-public-address.png) | The app served at the public Azure address over HTTP (*Not secure*), from the owner's IP. | [deploy](../deploy.md), [13-argocd-in-terraform-and-the-public-address](../explainers/13-argocd-in-terraform-and-the-public-address.md) |
 | 49 | [Platform apply](49-platform-apply.png) | `terraform apply` in `envs/platform`: 2 added, 1 changed, 0 destroyed, and the outputs. The allowed address is blurred. | [13-argocd-in-terraform-and-the-public-address](../explainers/13-argocd-in-terraform-and-the-public-address.md) |
 | 50 | [Restart after adding secrets](50-restart-after-adding-secrets.png) | `kubectl rollout restart` of both Deployments after the ToyyibPay secrets were added, with the new pods coming up. | [implementation-log](../implementation-log.md) |
+| 51 | [Cost analysis by resource](51-cost-analysis-by-resource.png) | Cost Management for 29/11/2026 to 01/12/2026: $12.93 across 62 resources, led by the firewall ($7.51) and the Application Gateway ($3.70). Taken after the environment was destroyed. | [cost-and-teardown](../cost-and-teardown.md#21-measured-cost-analysis-29112026-to-01122026) |
+| 52 | [Cost analysis by service](52-cost-analysis-by-service.png) | The same window as a chart: $12.93 actual, $15.38 forecast, by service, location and resource group. | [cost-and-teardown](../cost-and-teardown.md#21-measured-cost-analysis-29112026-to-01122026) |
 
 ## Gallery
 
@@ -360,3 +362,24 @@ The app served at the public Azure address over HTTP (*Not secure*), from the ow
 ![Restart after adding secrets](50-restart-after-adding-secrets.png)
 
 `kubectl rollout restart` of both Deployments after the ToyyibPay secrets were added, with the new pods coming up.
+
+### Cost analysis by resource
+
+![Cost analysis by resource](51-cost-analysis-by-resource.png)
+
+Cost Management for 29/11/2026 to 01/12/2026, taken on 01/12/2026 after the environment was destroyed. The tags column is cut off by the page width.
+
+### Cost analysis by service
+
+![Cost analysis by service](52-cost-analysis-by-service.png)
+
+The same window: $12.93 actual, $15.38 forecast, split by service, location and resource group.
+
+## Cost data
+
+Two CSV files back the cost screenshots. Both cover 29/11/2026 to 01/12/2026, and the cost of 27/11/2026 and 28/11/2026 is not in them (see [Cost and teardown](../cost-and-teardown.md#21-measured-cost-analysis-29112026-to-01122026)).
+
+| File | What it holds |
+|---|---|
+| [`cost-by-resource-2026-11-29-to-2026-12-01.csv`](cost-by-resource-2026-11-29-to-2026-12-01.csv) | The Cost Management export, one row per resource and meter, sorted by cost. The resource ID, subscription ID, subscription name and tags columns were removed, and 7 rows for two resource groups of another project (`$0.00`) were left out. The total is $12.9302, the same as the portal. |
+| [`cost-by-day-2026-11-29-to-2026-12-01.csv`](cost-by-day-2026-11-29-to-2026-12-01.csv) | The cost by day, exactly as exported: $0.017 on 29/11, $12.913 on 30/11, and a forecast for 01/12. |
