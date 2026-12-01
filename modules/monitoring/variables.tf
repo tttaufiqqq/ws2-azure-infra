@@ -36,6 +36,6 @@ variable "budget_amount" {
 
 variable "budget_start_date" {
   type        = string
-  default     = "2026-11-01T00:00:00Z"
-  description = "Must be the first day of a month."
+  default     = null
+  description = "First day of a month, e.g. 2026-12-01T00:00:00Z. null = the first day of the current month, taken when the budget is created. Azure rejects a start date before the current month."
 }

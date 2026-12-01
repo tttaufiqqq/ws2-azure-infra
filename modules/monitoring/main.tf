@@ -198,7 +198,12 @@ resource "azurerm_consumption_budget_subscription" "this" {
   time_grain      = "Monthly"
 
   time_period {
-    start_date = var.budget_start_date
+    start_date = coalesce(var.budget_start_date, formatdate("YYYY-MM-01'T'00:00:00'Z'", timestamp()))
+  }
+
+  # timestamp() changes on every plan; the start date only matters when the budget is created.
+  lifecycle {
+    ignore_changes = [time_period]
   }
 
   dynamic "notification" {
